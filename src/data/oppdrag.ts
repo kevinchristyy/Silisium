@@ -253,3 +253,31 @@ export function hentOppdragForDato(dato: string): Oppdrag[] {
 export function hentDagensOppdrag(): Oppdrag[] {
   return hentOppdragForDato(idag());
 }
+
+/**
+ * Et oppdrag er aktivt så lenge håndverkeren fortsatt har noe å gjøre med det.
+ * Når kunden har godtatt eller avslått tilbudet, eller jobben er ferdig,
+ * forsvinner det fra «I dag», slik som i prototypen.
+ */
+export function erAktivt(o: Oppdrag): boolean {
+  return o.status === 'planlagt' || o.status === 'tilbud_sendt';
+}
+
+export type Dagsoversikt = {
+  /** Oppdrag som gjenstår i dag, sortert etter klokkeslett */
+  aktive: Oppdrag[];
+  /** Antall oppdrag i dag som allerede er avsluttet */
+  antallAvsluttet: number;
+  /** Antall aktive oppdrag som er prioritert (★) */
+  antallPrioritert: number;
+};
+
+/** Alt «I dag»-skjermen trenger om dagens oppdrag. */
+export function hentDagsoversikt(oppdragIDag: Oppdrag[] = hentDagensOppdrag()): Dagsoversikt {
+  const aktive = oppdragIDag.filter(erAktivt);
+  return {
+    aktive,
+    antallAvsluttet: oppdragIDag.length - aktive.length,
+    antallPrioritert: aktive.filter((o) => o.prioritert).length,
+  };
+}
