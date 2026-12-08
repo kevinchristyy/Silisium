@@ -1,30 +1,70 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Farger, fonter og avstander for OneDev feltapp.
+ *
+ * Fargene er hentet fra Figma-prototypen («Silisium – Prototype OneDev feltapp»).
+ * Prototypen har bare lyst tema, så appen bruker lyst tema på alle telefoner.
+ * Mørkt tema kan legges til senere ved å fylle inn `Colors.dark` med egne verdier.
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+const lystTema = {
+  /** Vanlig tekst */
+  text: '#222222',
+  /** Undertekst, for eksempel adresser og datoer */
+  textSecondary: '#666666',
+  /** Svak tekst, for eksempel seksjonsoverskrifter */
+  textMuted: '#888888',
+  /** Bakgrunnen på skjermene */
+  background: '#FFFFFF',
+  /** Kort og bokser (grå flate), for eksempel ukestatistikken på Meg */
+  backgroundElement: '#F4F4F7',
+  /** Rader i lister, for eksempel oppdragene på I dag */
+  backgroundRow: '#FAFAFA',
+  /** Valgt element, for eksempel valgt dag i kalenderen */
+  backgroundSelected: '#E6E7F0',
+  /** Kantlinjer på kort og felt */
+  border: '#DDDDDD',
+  /** Fanelinjen nederst */
+  tabBar: '#F8F8FA',
+  /** Kantlinjen over fanelinjen */
+  tabBarBorder: '#E2E2E8',
+  /** Ikoner og tekst på faner som ikke er valgt */
+  tabInactive: '#8A8A8F',
+  /** Rødt merke med antall uleste meldinger */
+  badge: '#D93025',
+  /** Hovedfarge: knapper, aktiv fane og avatar */
+  primary: '#2B2D5C',
+  /** Tekst oppå hovedfargen */
+  onPrimary: '#FFFFFF',
+  /** Lenker og markering av aktive felt */
+  accent: '#3B7DD8',
+  /** Bekreftelser, for eksempel «Tilbud godtatt» */
+  success: '#1F7A3A',
+  /** Feil og advarsler */
+  danger: '#A32D2D',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Colors = {
+  light: lystTema,
+  dark: lystTema,
+} as const;
+
+export type ThemeColor = keyof typeof lystTema;
+
+/**
+ * Hver oppdragstype har sin egen farge, slik som i prototypen.
+ * `tekst` brukes på teksten i etiketten og på kartnålen, `bakgrunn` er den lyse
+ * fargen bak teksten i etiketten.
+ */
+export const OppdragsFarger = {
+  Befaring: { tekst: '#5B3FC4', bakgrunn: '#ECE6FF' },
+  Oppfølging: { tekst: '#0F6E56', bakgrunn: '#DFF5F1' },
+  Henvendelse: { tekst: '#A32D2D', bakgrunn: '#FDE4E4' },
+  Arbeid: { tekst: '#8A5A00', bakgrunn: '#FFF0D1' },
+} as const;
 
 export const Fonts = Platform.select({
   ios: {
@@ -61,5 +101,13 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+/** Hjørneradius på kort, knapper og felt (14 i prototypen) */
+export const Radius = {
+  small: 8,
+  card: 14,
+  pill: 999,
+} as const;
+
+/** Plass nederst slik at innholdet ikke havner bak fanelinjen */
+export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 72 }) ?? 0;
 export const MaxContentWidth = 800;

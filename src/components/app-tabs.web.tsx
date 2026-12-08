@@ -1,115 +1,135 @@
 import {
-  Tabs,
   TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
   TabListProps,
+  Tabs,
+  TabSlot,
+  TabTrigger,
+  TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { antallUleste } from '@/data/meldinger';
+import { useTheme } from '@/hooks/use-theme';
 
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
-
+/**
+ * Fanelinjen i nettleseren (web-lenken fra `npx expo start`).
+ * Samme faner som på telefonen, se app-tabs.tsx.
+ */
 export default function AppTabs() {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
-        <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+        <Fanelinje>
+          <TabTrigger name="index" href="/" asChild>
+            <FaneKnapp>I dag</FaneKnapp>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name="kalender" href="/kalender" asChild>
+            <FaneKnapp>Kalender</FaneKnapp>
           </TabTrigger>
-        </CustomTabList>
+          <TabTrigger name="meldinger" href="/meldinger" asChild>
+            <FaneKnapp merke={antallUleste()}>Meldinger</FaneKnapp>
+          </TabTrigger>
+          <TabTrigger name="meg" href="/meg" asChild>
+            <FaneKnapp>Meg</FaneKnapp>
+          </TabTrigger>
+        </Fanelinje>
       </TabList>
     </Tabs>
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+type FaneKnappProps = TabTriggerSlotProps & {
+  /** Antall som vises i et rødt merke, for eksempel uleste meldinger */
+  merke?: number;
+};
+
+function FaneKnapp({ children, isFocused, merke, ...props }: FaneKnappProps) {
+  const theme = useTheme();
+
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+    <Pressable
+      {...(props as PressableProps)}
+      style={({ pressed }) => [styles.knapp, pressed && styles.trykket]}>
+      <View
+        style={[
+          styles.markering,
+          isFocused && { backgroundColor: theme.backgroundSelected },
+        ]}>
+        <ThemedText
+          type={isFocused ? 'smallBold' : 'small'}
+          style={{ color: isFocused ? theme.primary : theme.tabInactive }}>
           {children}
         </ThemedText>
-      </ThemedView>
+        {merke ? (
+          <View style={[styles.merke, { backgroundColor: theme.badge }]}>
+            <ThemedText type="smallBold" style={[styles.merkeTekst, { color: theme.onPrimary }]}>
+              {merke}
+            </ThemedText>
+          </View>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+function Fanelinje(props: TabListProps) {
+  const theme = useTheme();
 
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
-
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
+    <View
+      {...props}
+      style={[
+        styles.fanelinje,
+        { backgroundColor: theme.tabBar, borderTopColor: theme.tabBarBorder },
+      ]}>
+      <View style={styles.indre}>{props.children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tabListContainer: {
+  fanelinje: {
     position: 'absolute',
+    bottom: 0,
     width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
+    borderTopWidth: 1,
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
+    alignItems: 'center',
+  },
+  indre: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    justifyContent: 'space-around',
+  },
+  knapp: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  markering: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
+    gap: Spacing.one,
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
   },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+  merke: {
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: Spacing.one,
+    borderRadius: Radius.pill,
     alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
+    justifyContent: 'center',
+  },
+  merkeTekst: {
+    fontSize: 11,
+    lineHeight: 14,
+  },
+  trykket: {
+    opacity: 0.7,
   },
 });
