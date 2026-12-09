@@ -43,6 +43,8 @@ const lystTema = {
   accent: '#3B7DD8',
   /** Bekreftelser, for eksempel «Tilbud godtatt» */
   success: '#1F7A3A',
+  /** Lys grønn bakgrunn bak bekreftelser, for eksempel «✓ Sendt til Hansen» */
+  successBackground: '#E8F5EC',
   /** Feil og advarsler */
   danger: '#A32D2D',
   /** Grønne hovedknapper, for eksempel «Lag tilbud» */

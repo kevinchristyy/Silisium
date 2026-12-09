@@ -1,13 +1,17 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BefaringBilder } from '@/components/befaring-bilder';
+import { LagreStatus } from '@/components/lagre-status';
+import { TilbakeKnapp } from '@/components/tilbake-knapp';
 import { ThemedText } from '@/components/themed-text';
 import { TypeEtikett } from '@/components/type-etikett';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { hentKunde, hentOppdrag } from '@/data/oppdrag';
-import { type Lagrestatus, useBefaring } from '@/hooks/use-befaring';
+import { hentTilbud } from '@/data/tilbud';
+import { useBefaring } from '@/hooks/use-befaring';
 import { useTheme } from '@/hooks/use-theme';
 import { formaterDatoKort, idag } from '@/utils/dato';
 import { googleMapsVeibeskrivelse } from '@/utils/kart';
@@ -19,14 +23,48 @@ import { googleMapsVeibeskrivelse } from '@/utils/kart';
  * og lar håndverkeren skrive notat og legge til bilder. Alt lagres automatisk
  * på telefonen (se src/hooks/use-befaring.ts).
  *
- * Knappen «Lag tilbud» kobles til tilbudsskjermen i epic 5 (Tilbudshåndtering).
+ * Knappen «Lag tilbud» åpner tilbudet (epic 5: Tilbudshåndtering).
  */
+
+/** Hvor langt tilbudet har kommet: ikke laget, påbegynt eller sendt */
+type Tilbudstilstand = 'ingen' | 'utkast' | 'sendt';
+
+const TILBUD_KNAPP: Record<Tilbudstilstand, string> = {
+  ingen: 'Lag tilbud',
+  utkast: 'Fortsett på tilbudet',
+  sendt: 'Se tilbudet',
+};
+
 export default function BefaringSkjerm() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
   const oppdrag = id ? hentOppdrag(id) : undefined;
   const kunde = oppdrag ? hentKunde(oppdrag.kundeId) : undefined;
-  const { befaring, oppdater, lastet, status } = useBefaring(id ?? '');
+  const { befaring, oppdater, lagreNå, lastet, status } = useBefaring(id ?? '');
+  const [tilbudstilstand, setTilbudstilstand] = useState<Tilbudstilstand>('ingen');
+
+  // Sjekk tilbudet hver gang skjermen vises, også når man kommer tilbake fra tilbudet.
+  useFocusEffect(
+    useCallback(() => {
+      if (!id) return;
+      let avbrutt = false;
+      hentTilbud(id)
+        .then((tilbud) => {
+          if (!avbrutt) setTilbudstilstand(tilbud.sistEndret ? tilbud.status : 'ingen');
+        })
+        .catch(() => {});
+      return () => {
+        avbrutt = true;
+      };
+    }, [id]),
+  );
+
+  const åpneTilbud = async () => {
+    if (!id) return;
+    // Lagre notatet først, så tilbudet kan bruke det.
+    await lagreNå();
+    router.push({ pathname: '/tilbud/[id]', params: { id } });
+  };
 
   const tilbake = () => {
     if (router.canGoBack()) router.back();
@@ -37,7 +75,7 @@ export default function BefaringSkjerm() {
     return (
       <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: theme.background }]}>
         <View style={styles.innhold}>
-          <TilbakeKnapp onPress={tilbake} />
+          <TilbakeKnapp til="I dag" accessibilityLabel="Tilbake til I dag" onPress={tilbake} />
           <ThemedText style={styles.tittel}>Fant ikke oppdraget</ThemedText>
         </View>
       </SafeAreaView>
@@ -53,7 +91,7 @@ export default function BefaringSkjerm() {
         contentContainerStyle={styles.innhold}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
-        <TilbakeKnapp onPress={tilbake} />
+        <TilbakeKnapp til="I dag" accessibilityLabel="Tilbake til I dag" onPress={tilbake} />
 
         <View style={styles.topp}>
           <ThemedText style={styles.tittel} accessibilityRole="header">
@@ -126,53 +164,28 @@ export default function BefaringSkjerm() {
 
         <View style={styles.seksjon}>
           <Pressable
-            disabled
+            onPress={åpneTilbud}
+            disabled={!lastet}
             accessibilityRole="button"
-            accessibilityState={{ disabled: true }}
-            style={[
+            accessibilityState={{ disabled: !lastet }}
+            style={({ pressed }) => [
               styles.hovedKnapp,
-              styles.deaktivert,
               { backgroundColor: theme.action, borderColor: theme.actionBorder },
+              !lastet && styles.deaktivert,
+              pressed && styles.trykket,
             ]}>
-            <ThemedText style={[styles.hovedKnappTekst, { color: theme.onPrimary }]}>Lag tilbud</ThemedText>
+            <ThemedText style={[styles.hovedKnappTekst, { color: theme.onPrimary }]}>
+              {TILBUD_KNAPP[tilbudstilstand]}
+            </ThemedText>
           </Pressable>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.midtstilt}>
-            Tilbudet kommer i epic 5.
-          </ThemedText>
+          {tilbudstilstand === 'sendt' ? (
+            <ThemedText type="small" style={[styles.midtstilt, { color: theme.success }]}>
+              ✓ Tilbudet er sendt til {kunde.navn}
+            </ThemedText>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function TilbakeKnapp({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Tilbake til I dag"
-      hitSlop={12}
-      style={styles.tilbake}>
-      <ThemedText themeColor="textSecondary" style={styles.tilbakeTekst}>
-        ← I dag
-      </ThemedText>
-    </Pressable>
-  );
-}
-
-function LagreStatus({ status }: { status: Lagrestatus }) {
-  const theme = useTheme();
-  if (status === 'ingen') return null;
-  const tekst = {
-    lagrer: 'Lagrer …',
-    lagret: '✓ Lagret på telefonen',
-    feil: 'Kunne ikke lagre. Prøv igjen.',
-  }[status];
-  const farge = status === 'feil' ? theme.danger : status === 'lagret' ? theme.success : theme.textSecondary;
-  return (
-    <ThemedText type="small" style={{ color: farge }} accessibilityLiveRegion="polite">
-      {tekst}
-    </ThemedText>
   );
 }
 
@@ -188,12 +201,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-  },
-  tilbake: {
-    alignSelf: 'flex-start',
-  },
-  tilbakeTekst: {
-    fontSize: 15,
   },
   topp: {
     gap: Spacing.two,
