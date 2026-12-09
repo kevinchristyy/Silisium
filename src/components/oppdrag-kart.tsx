@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
 import { ThemedText } from '@/components/themed-text';
 import { OppdragsFarger, Radius, Spacing } from '@/constants/theme';
-import { hentKunde, type Oppdrag } from '@/data/oppdrag';
+import { hentKunde, type Kunde, type Oppdrag } from '@/data/oppdrag';
 import { useTheme } from '@/hooks/use-theme';
-import { beregnUtsnitt } from '@/utils/kart';
+import { appleMapsVeibeskrivelse, beregnUtsnitt, googleMapsVeibeskrivelse } from '@/utils/kart';
 
 type OppdragKartProps = {
   /** Oppdragene som skal vises på kartet, vanligvis dagens aktive oppdrag */
@@ -20,7 +20,8 @@ const STOR_HØYDE = 420;
  * Kart over oppdragene (epic 3: Oppdrag på kart).
  *
  * Hver kunde får en nål i fargen til oppdragstypen og et navneskilt, slik som i prototypen.
- * Prioriterte oppdrag får ★ i navneskiltet.
+ * Prioriterte oppdrag får ★ i navneskiltet. Trykk på en nål spør om håndverkeren vil åpne
+ * veibeskrivelse i Apple Maps eller Google Maps (bare Google Maps på Android).
  *
  * Personvern: Kartet viser bare kundenes adresser, aldri hvor håndverkeren er.
  * Derfor er showsUserLocation av, og appen ber ikke om tilgang til posisjon.
@@ -56,8 +57,8 @@ export function OppdragKart({ oppdrag }: OppdragKartProps) {
             key={o.id}
             coordinate={kunde.koordinater}
             anchor={{ x: 0.5, y: 1 }}
-            title={`${o.tid} ${kunde.navn}`}
-            description={`${kunde.adresse} · ${o.type}`}>
+            onPress={() => spørOmVeibeskrivelse(o, kunde)}
+            accessibilityLabel={`${kunde.navn}, ${kunde.adresse}. Trykk for veibeskrivelse`}>
             <KartNål navn={kunde.navn} farge={OppdragsFarger[o.type].tekst} prioritert={o.prioritert} />
           </Marker>
         ))}
@@ -77,6 +78,46 @@ export function OppdragKart({ oppdrag }: OppdragKartProps) {
         </ThemedText>
       </Pressable>
     </View>
+  );
+}
+
+/**
+ * Spør om håndverkeren vil åpne veibeskrivelse til kunden.
+ * iPhone: Apple Maps eller Google Maps. Android: Google Maps.
+ * Google Maps-lenken åpner appen hvis den er installert, ellers nettleseren.
+ */
+function spørOmVeibeskrivelse(oppdrag: Oppdrag, kunde: Kunde) {
+  const { adresse, postnummer, poststed } = kunde;
+
+  const åpne = (lenke: string) => {
+    Linking.openURL(lenke).catch(() =>
+      Alert.alert('Kunne ikke åpne kartet', 'Prøv igjen, eller søk opp adressen selv.'),
+    );
+  };
+
+  const kartvalg =
+    Platform.OS === 'ios'
+      ? [
+          {
+            text: 'Apple Maps',
+            onPress: () => åpne(appleMapsVeibeskrivelse(adresse, postnummer, poststed)),
+          },
+          {
+            text: 'Google Maps',
+            onPress: () => åpne(googleMapsVeibeskrivelse(adresse, postnummer, poststed)),
+          },
+        ]
+      : [
+          {
+            text: 'Google Maps',
+            onPress: () => åpne(googleMapsVeibeskrivelse(adresse, postnummer, poststed)),
+          },
+        ];
+
+  Alert.alert(
+    `${kunde.navn} – ${adresse}`,
+    `${oppdrag.tid} · ${oppdrag.type}\nVil du åpne veibeskrivelse?`,
+    [...kartvalg, { text: 'Avbryt', style: 'cancel' }],
   );
 }
 

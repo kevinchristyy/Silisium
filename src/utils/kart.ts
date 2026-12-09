@@ -38,12 +38,25 @@ export function beregnUtsnitt(punkter: Koordinat[]): KartUtsnitt {
   };
 }
 
+/** «Storgata 12, 0155 Oslo» */
+function fullAdresse(adresse: string, postnummer?: string, poststed?: string) {
+  return [adresse, [postnummer, poststed].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
+
 /**
  * Lenke som åpner veibeskrivelse til adressen i Google Maps.
  * Åpner Google Maps-appen hvis den er installert, ellers nettleseren.
  * Trenger ingen API-nøkkel.
  */
 export function googleMapsVeibeskrivelse(adresse: string, postnummer?: string, poststed?: string) {
-  const mål = [adresse, [postnummer, poststed].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const mål = fullAdresse(adresse, postnummer, poststed);
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mål)}`;
+}
+
+/**
+ * Lenke som åpner veibeskrivelse med bil til adressen i Apple Maps (bare på iPhone).
+ */
+export function appleMapsVeibeskrivelse(adresse: string, postnummer?: string, poststed?: string) {
+  const mål = fullAdresse(adresse, postnummer, poststed);
+  return `https://maps.apple.com/?daddr=${encodeURIComponent(mål)}&dirflg=d`;
 }
