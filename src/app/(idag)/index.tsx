@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { OppdragKart } from '@/components/oppdrag-kart';
@@ -15,6 +16,7 @@ import { formaterDato, idag } from '@/utils/dato';
  * Viser dagens aktive oppdrag sortert etter klokkeslett, med type og ★ for prioriterte.
  * Oppdrag som er avtalt, avslått eller ferdige vises ikke, slik som i prototypen.
  * Kartet over listen viser de samme oppdragene (epic 3: Oppdrag på kart).
+ * Trykk på et oppdrag åpner befaringen (epic 4: Registrering under befaring).
  */
 export default function IdagSkjerm() {
   const theme = useTheme();
@@ -27,7 +29,12 @@ export default function IdagSkjerm() {
       {aktive.length > 0 ? (
         <View style={styles.liste} accessibilityRole="list">
           {aktive.map((oppdrag) => (
-            <OppdragRad key={oppdrag.id} oppdrag={oppdrag} kunde={hentKunde(oppdrag.kundeId)} />
+            <OppdragRad
+              key={oppdrag.id}
+              oppdrag={oppdrag}
+              kunde={hentKunde(oppdrag.kundeId)}
+              onPress={() => router.push({ pathname: '/befaring/[id]', params: { id: oppdrag.id } })}
+            />
           ))}
         </View>
       ) : (

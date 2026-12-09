@@ -9,7 +9,8 @@ const farger = Colors.light;
  * Fanelinjen nederst på iPhone og Android.
  * Rekkefølgen, navnene og fargene følger Figma-prototypen: I dag, Kalender, Meldinger og Meg.
  *
- * `name` må være lik filnavnet i src/app (index.tsx er «I dag»).
+ * `name` må være lik navnet på ruten i src/app. «I dag» er mappen (idag), som har en egen
+ * stack slik at befaringen kan åpnes inne i fanen.
  * `sf` er ikoner på iPhone (SF Symbols), `md` er ikoner på Android (Material Symbols).
  * Webversjonen av fanelinjen ligger i app-tabs.web.tsx.
  */
@@ -27,7 +28,7 @@ export default function AppTabs() {
         default: { color: farger.tabInactive },
         selected: { color: farger.primary, fontWeight: '700' },
       }}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(idag)">
         <NativeTabs.Trigger.Label>I dag</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'list.bullet.clipboard', selected: 'list.bullet.clipboard.fill' }}
