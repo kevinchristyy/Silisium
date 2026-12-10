@@ -61,6 +61,54 @@ export function formaterDatoKort(iso: string): string {
   return `${UKEDAGER_KORT[dato.getDay()]} ${dato.getDate()}. ${MÅNEDER_KORT[dato.getMonth()]}`;
 }
 
+/** Klokkeslett som «TT:MM», for eksempel «10:45». */
+export function formaterKlokkeslett(dato: Date): string {
+  return `${String(dato.getHours()).padStart(2, '0')}:${String(dato.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Datoen for neste mandag etter `fra`. Er `fra` en mandag, blir det mandagen uken etter. */
+export function nesteMandag(fra = new Date()): string {
+  const dato = new Date(fra.getFullYear(), fra.getMonth(), fra.getDate());
+  const dagerTil = ((8 - dato.getDay()) % 7) || 7;
+  dato.setDate(dato.getDate() + dagerTil);
+  return tilIsoDato(dato);
+}
+
+/** De neste `antall` hverdagene (mandag–fredag) etter `fra`, som «ÅÅÅÅ-MM-DD». */
+export function nesteHverdager(antall: number, fra = new Date()): string[] {
+  const dager: string[] = [];
+  const dato = new Date(fra.getFullYear(), fra.getMonth(), fra.getDate());
+  while (dager.length < antall) {
+    dato.setDate(dato.getDate() + 1);
+    const ukedag = dato.getDay();
+    if (ukedag !== 0 && ukedag !== 6) dager.push(tilIsoDato(dato));
+  }
+  return dager;
+}
+
+/** Setter sammen dato og klokkeslett til lokal tid «ÅÅÅÅ-MM-DDTTT:MM». */
+export function tilLokaltTidspunkt(dato: string, klokkeslett: string): string {
+  return `${dato}T${klokkeslett}`;
+}
+
+/** Leser «ÅÅÅÅ-MM-DDTTT:MM» som lokal tid. Svarer `undefined` hvis teksten ikke er et gyldig tidspunkt. */
+export function fraLokaltTidspunkt(tekst: string): Date | undefined {
+  const treff = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(tekst);
+  if (!treff) return undefined;
+  const [år, måned, dag, time, minutt] = treff.slice(1).map(Number);
+  const dato = new Date(år, måned - 1, dag, time, minutt);
+  // Avvis datoer som ikke finnes, for eksempel 31. februar.
+  if (dato.getMonth() !== måned - 1 || dato.getDate() !== dag || time > 23 || minutt > 59) return undefined;
+  return dato;
+}
+
+/** «Man 14. des, kl. 08:00», som oppstart i tilbudet i prototypen */
+export function formaterOppstart(tekst: string): string {
+  const dato = fraLokaltTidspunkt(tekst);
+  if (!dato) return 'Velg dato og klokkeslett';
+  return `${formaterDatoKort(tilIsoDato(dato))}, kl. ${formaterKlokkeslett(dato)}`;
+}
+
 /** Ukenummer etter ISO 8601, som brukes i Norge. */
 export function ukenummer(iso: string): number {
   const dato = fraIsoDato(iso);
