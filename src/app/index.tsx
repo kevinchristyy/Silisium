@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
+import { OppdragKart } from '@/components/oppdrag-kart';
 import { OppdragRad } from '@/components/oppdrag-rad';
-import { Plassholder, Skjerm } from '@/components/skjerm';
+import { Skjerm } from '@/components/skjerm';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { hentDagsoversikt, hentKunde } from '@/data/oppdrag';
@@ -13,7 +14,7 @@ import { formaterDato, idag } from '@/utils/dato';
  *
  * Viser dagens aktive oppdrag sortert etter klokkeslett, med type og ★ for prioriterte.
  * Oppdrag som er avtalt, avslått eller ferdige vises ikke, slik som i prototypen.
- * Kartet over listen kommer i epic 3 (Oppdrag på kart).
+ * Kartet over listen viser de samme oppdragene (epic 3: Oppdrag på kart).
  */
 export default function IdagSkjerm() {
   const theme = useTheme();
@@ -21,10 +22,7 @@ export default function IdagSkjerm() {
 
   return (
     <Skjerm tittel="I dag" undertittel={formaterDato(idag())}>
-      <Plassholder
-        tittel="Kart over dagens oppdrag"
-        tekst="Kommer i epic 3 «Oppdrag på kart»."
-      />
+      <OppdragKart oppdrag={aktive} />
 
       {aktive.length > 0 ? (
         <View style={styles.liste} accessibilityRole="list">
