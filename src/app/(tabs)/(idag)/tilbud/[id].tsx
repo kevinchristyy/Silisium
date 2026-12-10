@@ -22,6 +22,8 @@ import { hentBefaring } from '@/data/befaringer';
 import { type Kunde, hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { mangler, type Tilbud } from '@/data/tilbud';
 import { useTheme } from '@/hooks/use-theme';
+import type { TilbudForKunde } from '@/data/kundesvar';
+import { useKundesvar } from '@/hooks/use-kundesvar';
 import { useTilbud } from '@/hooks/use-tilbud';
 import { bekreft } from '@/utils/bekreft';
 import { formaterDatoKort, formaterKlokkeslett, formaterOppstart, idag, tilIsoDato } from '@/utils/dato';
@@ -43,6 +45,14 @@ export default function TilbudSkjerm() {
   const oppdrag = id ? hentOppdrag(id) : undefined;
   const kunde = oppdrag ? hentKunde(oppdrag.kundeId) : undefined;
   const { tilbud, oppdater, send, slett, lastet, status } = useTilbud(id ?? '');
+
+  // Spør serveren om kunden har svart, så lenge tilbudet er sendt og ikke besvart (epic 7).
+  const venterPåSvar = tilbud.status === 'sendt' && !!tilbud.sms && !tilbud.kundeSvar;
+  const server = useKundesvar(tilbud.sms?.tilbudId, venterPåSvar);
+  const nyttSvar = server?.svar;
+  useEffect(() => {
+    if (nyttSvar && venterPåSvar) oppdater({ kundeSvar: nyttSvar });
+  }, [nyttSvar, venterPåSvar, oppdater]);
 
   const [prøvdSende, setPrøvdSende] = useState(false);
   const [sender, setSender] = useState(false);
@@ -138,6 +148,7 @@ export default function TilbudSkjerm() {
           <SendtTilbud
             tilbud={tilbud}
             kunde={kunde}
+            server={server}
             onTilbake={() => router.dismissTo('/')}
             onSlett={__DEV__ ? slettTrykk : undefined}
           />
@@ -269,11 +280,14 @@ function Angreskjema() {
 function SendtTilbud({
   tilbud,
   kunde,
+  server,
   onTilbake,
   onSlett,
 }: {
   tilbud: Tilbud;
   kunde: Kunde;
+  /** Siste status fra serveren, mens vi venter på svar */
+  server: TilbudForKunde | null;
   onTilbake: () => void;
   onSlett?: () => void;
 }) {
@@ -283,16 +297,46 @@ function SendtTilbud({
     ? `${tilIsoDato(sendt) === idag() ? 'I dag' : formaterDatoKort(tilIsoDato(sendt))} kl. ${formaterKlokkeslett(sendt)}`
     : undefined;
 
+  const svar = tilbud.kundeSvar;
+  const venteTekst =
+    server?.status === 'utlopt'
+      ? `Koden har gått ut. ${kunde.navn} kan be om en ny kode på lenken.`
+      : server?.status === 'sperret'
+        ? `${kunde.navn} har skrevet feil kode 5 ganger og kan be om en ny kode på lenken.`
+        : 'Venter på svar fra kunden';
+
   return (
     <>
-      <View
-        style={[styles.sendtBoks, { backgroundColor: theme.successBackground, borderColor: theme.success }]}
-        accessibilityLiveRegion="polite">
-        <ThemedText style={[styles.sendtTittel, { color: theme.success }]}>✓ Sendt til {kunde.navn}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {når ? `${når} · ` : ''}Venter på svar fra kunden
-        </ThemedText>
-      </View>
+      {svar?.type === 'godtatt' ? (
+        <View
+          style={[styles.sendtBoks, { backgroundColor: theme.infoBackground, borderColor: theme.accent }]}
+          accessibilityLiveRegion="polite">
+          <ThemedText style={[styles.sendtTittel, { color: theme.info }]}>✓ {kunde.navn} godtok avtalen</ThemedText>
+          <ThemedText type="small" style={{ color: theme.info }}>
+            Bekreftet med SMS-kode {formaterTidspunkt(svar.tidspunkt)}
+          </ThemedText>
+        </View>
+      ) : svar?.type === 'avslatt' ? (
+        <View
+          style={[styles.sendtBoks, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}
+          accessibilityLiveRegion="polite">
+          <ThemedText style={styles.sendtTittel}>{kunde.navn} takket nei</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Svarte {formaterTidspunkt(svar.tidspunkt)}
+          </ThemedText>
+          {svar.grunn ? <ThemedText type="small">«{svar.grunn}»</ThemedText> : null}
+        </View>
+      ) : (
+        <View
+          style={[styles.sendtBoks, { backgroundColor: theme.successBackground, borderColor: theme.success }]}
+          accessibilityLiveRegion="polite">
+          <ThemedText style={[styles.sendtTittel, { color: theme.success }]}>✓ Sendt til {kunde.navn}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {når ? `${når} · ` : ''}
+            {venteTekst}
+          </ThemedText>
+        </View>
+      )}
 
       <View style={[styles.kort, { backgroundColor: theme.backgroundRow, borderColor: theme.border }]}>
         <ThemedText style={styles.kortJobb}>{tilbud.jobb}</ThemedText>
@@ -308,7 +352,7 @@ function SendtTilbud({
         </ThemedText>
       </View>
 
-      <SmsStatus tilbud={tilbud} />
+      {svar ? null : <SmsStatus tilbud={tilbud} />}
       {tilbud.sms ? (
         <SmsForhandsvisning tilbud={tilbud} kundeNavn={kunde.navn} lenke={tilbud.sms.lenke} />
       ) : null}
@@ -333,6 +377,13 @@ function SendtTilbud({
       ) : null}
     </>
   );
+}
+
+/** «i dag kl. 19:32» eller «tir 8. des kl. 19:32» */
+function formaterTidspunkt(iso: string): string {
+  const dato = new Date(iso);
+  const dag = tilIsoDato(dato) === idag() ? 'i dag' : formaterDatoKort(tilIsoDato(dato)).toLowerCase();
+  return `${dag} kl. ${formaterKlokkeslett(dato)}`;
 }
 
 /** Hvordan SMS-ene ble sendt, og hvor lenge koden gjelder. */

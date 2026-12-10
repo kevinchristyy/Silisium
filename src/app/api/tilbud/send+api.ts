@@ -7,6 +7,7 @@
  *   3. sender to SMS gjennom LINK Mobility: tilbudet med lenke, og koden for seg
  *
  * Koden sendes aldri tilbake til appen. Bare kunden skal kjenne den.
+ * Lenken i SMS-en går til kundens side (src/app/svar/[id].tsx, epic 7).
  *
  * Dette er en API-rute i Expo Router. Den kjører på serveren (Expo-serveren i
  * codespacet), ikke på telefonen. Derfor kan den bruke hemmeligheter som
@@ -63,6 +64,8 @@ export async function POST(request: Request): Promise<Response> {
       opprettet: nå.toISOString(),
       utloper: utloper.toISOString(),
       feilForsok: 0,
+      nyeKoder: 0,
+      sistKodeSendt: nå.toISOString(),
     });
 
     const tilbudSms = await sendSms(nummer, lagTilbudSms(tilbud, lenke));

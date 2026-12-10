@@ -11,6 +11,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { KundeSvar } from '@/data/kundesvar';
 import { begrensPris, STANDARD_KLOKKESLETT } from '@/data/tilbud-regler';
 import { fraLokaltTidspunkt, nesteMandag, tilLokaltTidspunkt } from '@/utils/dato';
 
@@ -47,6 +48,8 @@ export type Tilbud = {
   sendt?: string;
   /** Svaret fra serveren da SMS-ene ble sendt (epic 6) */
   sms?: SmsKvittering;
+  /** Kundens svar, hentet fra serveren (epic 7) */
+  kundeSvar?: KundeSvar;
   /** Når tilbudet sist ble endret, som ISO-tidspunkt */
   sistEndret?: string;
 };
@@ -86,6 +89,7 @@ export async function hentTilbud(oppdragId: string): Promise<Tilbud> {
       status: data.status === 'sendt' ? 'sendt' : 'utkast',
       sendt: typeof data.sendt === 'string' ? data.sendt : undefined,
       sms: lesKvittering(data.sms),
+      kundeSvar: lesKundeSvar(data.kundeSvar),
       sistEndret: typeof data.sistEndret === 'string' ? data.sistEndret : undefined,
     };
   } catch {
@@ -126,5 +130,17 @@ export function lesKvittering(verdi: unknown): SmsKvittering | undefined {
     mottaker: k.mottaker,
     gyldigTil: k.gyldigTil,
     lenke: k.lenke,
+  };
+}
+
+/** Leser et lagret kundesvar. Svarer `undefined` hvis det mangler eller er ødelagt. */
+function lesKundeSvar(verdi: unknown): KundeSvar | undefined {
+  if (!verdi || typeof verdi !== 'object') return undefined;
+  const svar = verdi as Partial<KundeSvar>;
+  if ((svar.type !== 'godtatt' && svar.type !== 'avslatt') || typeof svar.tidspunkt !== 'string') return undefined;
+  return {
+    type: svar.type,
+    tidspunkt: svar.tidspunkt,
+    ...(typeof svar.grunn === 'string' && svar.grunn ? { grunn: svar.grunn } : {}),
   };
 }

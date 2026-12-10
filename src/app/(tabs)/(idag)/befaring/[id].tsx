@@ -10,7 +10,8 @@ import { ThemedText } from '@/components/themed-text';
 import { TypeEtikett } from '@/components/type-etikett';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { hentKunde, hentOppdrag } from '@/data/oppdrag';
-import { hentTilbud } from '@/data/tilbud';
+import { hentTilbudForKunde, type KundeSvar } from '@/data/kundesvar';
+import { hentTilbud, lagreTilbud } from '@/data/tilbud';
 import { useBefaring } from '@/hooks/use-befaring';
 import { useTheme } from '@/hooks/use-theme';
 import { formaterDatoKort, idag } from '@/utils/dato';
@@ -42,6 +43,7 @@ export default function BefaringSkjerm() {
   const kunde = oppdrag ? hentKunde(oppdrag.kundeId) : undefined;
   const { befaring, oppdater, lagreNå, lastet, status } = useBefaring(id ?? '');
   const [tilbudstilstand, setTilbudstilstand] = useState<Tilbudstilstand>('ingen');
+  const [kundeSvar, setKundeSvar] = useState<KundeSvar['type'] | undefined>(undefined);
 
   // Sjekk tilbudet hver gang skjermen vises, også når man kommer tilbake fra tilbudet.
   useFocusEffect(
@@ -49,8 +51,18 @@ export default function BefaringSkjerm() {
       if (!id) return;
       let avbrutt = false;
       hentTilbud(id)
-        .then((tilbud) => {
-          if (!avbrutt) setTilbudstilstand(tilbud.sistEndret ? tilbud.status : 'ingen');
+        .then(async (tilbud) => {
+          if (avbrutt) return;
+          setTilbudstilstand(tilbud.sistEndret ? tilbud.status : 'ingen');
+          setKundeSvar(tilbud.kundeSvar?.type);
+          // Har kunden svart siden sist? Spør serveren én gang (epic 7).
+          if (tilbud.status === 'sendt' && tilbud.sms && !tilbud.kundeSvar) {
+            const server = await hentTilbudForKunde(tilbud.sms.tilbudId).catch(() => null);
+            if (server?.svar && !avbrutt) {
+              await lagreTilbud({ ...tilbud, kundeSvar: server.svar });
+              setKundeSvar(server.svar.type);
+            }
+          }
         })
         .catch(() => {});
       return () => {
@@ -179,8 +191,14 @@ export default function BefaringSkjerm() {
             </ThemedText>
           </Pressable>
           {tilbudstilstand === 'sendt' ? (
-            <ThemedText type="small" style={[styles.midtstilt, { color: theme.success }]}>
-              ✓ Tilbudet er sendt til {kunde.navn}
+            <ThemedText
+              type="small"
+              style={[styles.midtstilt, { color: kundeSvar === 'avslatt' ? theme.textSecondary : theme.success }]}>
+              {kundeSvar === 'godtatt'
+                ? `✓ ${kunde.navn} godtok tilbudet`
+                : kundeSvar === 'avslatt'
+                  ? `${kunde.navn} takket nei til tilbudet`
+                  : `✓ Tilbudet er sendt til ${kunde.navn}`}
             </ThemedText>
           ) : null}
         </View>
