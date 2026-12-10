@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 
+import type { Kunde } from '@/data/oppdrag';
+import { sendTilbudPaSms } from '@/data/sms';
 import { hentTilbud, lagreTilbud, slettTilbud, type Tilbud, tomtTilbud } from '@/data/tilbud';
 import { useAutolagring } from '@/hooks/use-autolagring';
 
@@ -7,8 +9,7 @@ import { useAutolagring } from '@/hooks/use-autolagring';
  * Henter tilbudet for et oppdrag og lagrer endringer automatisk
  * (se src/hooks/use-autolagring.ts).
  *
- * `send` låser tilbudet (status «sendt») og lagrer med en gang.
- * Selve SMS-en til kunden legges til i epic 6.
+ * `send` sender tilbudet til kunden på SMS (epic 6) og låser det (status «sendt»).
  */
 export function useTilbud(oppdragId: string) {
   const { data, oppdater, lagreNå, tilbakestill, lastet, status } = useAutolagring<Tilbud>({
@@ -18,21 +19,26 @@ export function useTilbud(oppdragId: string) {
     lagre: lagreTilbud,
   });
 
-  /** Sender tilbudet. Svarer `true` hvis det gikk bra. */
-  const send = useCallback(async (): Promise<boolean> => {
-    oppdater({
-      jobb: data.jobb.trim(),
-      beskrivelse: data.beskrivelse.trim(),
-      status: 'sendt',
-      sendt: new Date().toISOString(),
-    });
-    const lagret = await lagreNå();
-    if (!lagret) {
-      // Kunne ikke lagre: la tilbudet være et utkast, så kan håndverkeren prøve igjen.
-      oppdater({ status: 'utkast', sendt: undefined });
-    }
-    return lagret;
-  }, [data.jobb, data.beskrivelse, oppdater, lagreNå]);
+  /**
+   * Sender tilbudet til kunden. Svarer `{ ok: true }` hvis SMS-ene ble sendt,
+   * ellers en feilmelding som kan vises til håndverkeren.
+   */
+  const send = useCallback(
+    async (kunde: Kunde): Promise<{ ok: true } | { ok: false; feil: string }> => {
+      const ryddet = { ...data, jobb: data.jobb.trim(), beskrivelse: data.beskrivelse.trim() };
+      let sms;
+      try {
+        sms = await sendTilbudPaSms(ryddet, kunde);
+      } catch (feil) {
+        return { ok: false, feil: feil instanceof Error ? feil.message : 'Kunne ikke sende tilbudet.' };
+      }
+      // SMS-ene er sendt. Lås tilbudet, også om lagringen på telefonen skulle feile.
+      oppdater({ ...ryddet, status: 'sendt', sendt: new Date().toISOString(), sms });
+      await lagreNå();
+      return { ok: true };
+    },
+    [data, oppdater, lagreNå],
+  );
 
   /** Sletter tilbudet og starter på nytt. Brukes bare under testing. */
   const slett = useCallback(async () => {

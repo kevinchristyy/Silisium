@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Lagring på serveren under utvikling (koder og sendte tilbud)
+.data/
