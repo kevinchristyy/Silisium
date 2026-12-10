@@ -23,7 +23,7 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <Fanelinje>
-          <TabTrigger name="index" href="/" asChild>
+          <TabTrigger name="(idag)" href="/" asChild>
             <FaneKnapp>I dag</FaneKnapp>
           </TabTrigger>
           <TabTrigger name="kalender" href="/kalender" asChild>

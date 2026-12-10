@@ -237,6 +237,11 @@ export const oppdrag: Oppdrag[] = [
   },
 ];
 
+/** Finner oppdraget med en gitt id. */
+export function hentOppdrag(oppdragId: string): Oppdrag | undefined {
+  return oppdrag.find((o) => o.id === oppdragId);
+}
+
 /** Finner kunden med en gitt id. */
 export function hentKunde(kundeId: string): Kunde | undefined {
   return kunder.find((kunde) => kunde.id === kundeId);

@@ -11,7 +11,7 @@ type OppdragRadProps = {
   kunde: Kunde | undefined;
   /**
    * Hva som skjer når raden trykkes. Uten onPress kan raden ikke trykkes.
-   * Epic 4 (Registrering under befaring) kobler raden til befaringsskjermen.
+   * På «I dag» åpner raden befaringen.
    */
   onPress?: () => void;
 };
