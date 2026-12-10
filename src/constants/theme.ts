@@ -45,6 +45,10 @@ const lystTema = {
   success: '#1F7A3A',
   /** Lys grønn bakgrunn bak bekreftelser, for eksempel «✓ Sendt til Hansen» */
   successBackground: '#E8F5EC',
+  /** Blå tekst i informasjonsbokser, for eksempel «✓ Hansen godtok avtalen» */
+  info: '#1F5FAD',
+  /** Lys blå bakgrunn bak informasjonsbokser */
+  infoBackground: '#E8F1FC',
   /** Feil og advarsler */
   danger: '#A32D2D',
   /** Grønne hovedknapper, for eksempel «Lag tilbud» */

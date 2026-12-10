@@ -18,7 +18,7 @@ Appen sender aldri SMS selv, og den får aldri se koden. Nøkkelen til LINK ligg
 | Fil | Hva den gjør |
 |---|---|
 | `src/app/api/tilbud/send+api.ts` | Tar imot tilbudet, lager kode og sender SMS-ene |
-| `src/app/api/tilbud/sjekk-kode+api.ts` | Sjekker koden kunden skriver inn (brukes av kundens side i epic 7) |
+| `src/app/api/tilbud/[id]/…` | Kundens svar og nye koder (epic 7, se under) |
 | `src/server/kode.ts` | Lager tilfeldige koder og hasher dem |
 | `src/server/kodelager.ts` | Lagrer sendte tilbud og koder i `.data/` (database i sprint 3) |
 | `src/server/link-sms.ts` | Snakker med LINK Mobility sitt SMS-API |
@@ -58,17 +58,19 @@ Prøveperioden hos LINK har 50 SMS og varer til 24. desember 2026. Ett sendt til
 - Koden lagres bare som SHA-256-hash med eget salt, aldri i klartekst
 - Koden sendes aldri tilbake til appen, og vises skjult (••••) i forhåndsvisningen
 
-## Teste koden før kundens side finnes (epic 7)
+## Kundens side og svaret (epic 7)
 
-I lokal modus eller testmodus står koden i terminalen («Din kode: 1234»), og tilbudets id står i lenken (`/svar/o3-…`). Sjekk koden i en ny terminal:
+Lenken i SMS-en går til `/svar/<tilbudId>`, som er kundens side (`src/app/svar/[id].tsx`). Siden ligger i det samme Expo-prosjektet og åpnes i nettleseren på kundens telefon. Den ligger utenfor `(tabs)`, så kunden ser ikke håndverkerens fanelinje.
 
-```bash
-curl -X POST http://localhost:8081/api/tilbud/sjekk-kode \
-  -H 'Content-Type: application/json' \
-  -d '{"tilbudId":"o3-…","kode":"1234"}'
-```
+| API | Brukes av | Hva den gjør |
+|---|---|---|
+| `GET /api/tilbud/[id]` | kundens side og appen | Tilbudet og statusen (`venter`, `godtatt`, `avslatt`, `utlopt`, `sperret`). Uten telefonnummer og kode. |
+| `POST /api/tilbud/[id]/svar` | kundens side | `{ "kode": "1234", "svar": "godta" \| "avsla", "grunn": "valgfri" }` |
+| `POST /api/tilbud/[id]/ny-kode` | kundens side | Sender en ny kode til samme nummer. Maks 3 ganger, minst 60 sekunder mellom hver. |
 
-Svaret er `riktig`, `feil`, `utlopt`, `sperret`, `ukjent` eller `allerede-bekreftet`, og hvor mange forsøk som er igjen.
+Håndverkerens app spør `GET /api/tilbud/[id]` hvert 10. sekund mens tilbudet er åpent, og når befaringen åpnes. Når kunden har svart, lagres svaret på telefonen, og appen viser «✓ Hansen godtok avtalen» eller «Hansen takket nei».
+
+For å teste: send et tilbud fra appen, åpne lenken (står i forhåndsvisningen av SMS-en og i terminalen) i nettleseren, og bruk koden fra terminalen.
 
 ## Personvern
 
