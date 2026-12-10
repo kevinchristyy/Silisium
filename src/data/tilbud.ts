@@ -4,15 +4,33 @@
  * Håndverkeren lager tilbudet rett etter befaringen. Tilbudet lagres på telefonen
  * mens det skrives (status «utkast»), og låses når det sendes (status «sendt»).
  *
- * Alt ligger bare på telefonen. Selve SMS-en med bekreftelseskode til kunden
- * kommer i epic 6, og svaret fra kunden (godta eller avslå) i epic 7.
+ * Tilbudet lagres på telefonen. Når det sendes, sendes det også til serveren,
+ * som sender SMS-ene til kunden (epic 6, se src/data/sms.ts). Svaret fra kunden
+ * (godta eller avslå) kommer i epic 7.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { begrensPris, STANDARD_KLOKKESLETT } from '@/data/tilbud-regler';
 import { fraLokaltTidspunkt, nesteMandag, tilLokaltTidspunkt } from '@/utils/dato';
 
 export type TilbudStatus = 'utkast' | 'sendt';
+
+/** Det serveren svarer når SMS-ene til kunden er sendt (se src/app/api/tilbud/send+api.ts) */
+export type SmsKvittering = {
+  /** Id-en til det sendte tilbudet på serveren. Står i lenken kunden får. */
+  tilbudId: string;
+  /** «lokal»: ingenting sendt, «test»: LINK testmodus, «ekte»: sendt på ordentlig */
+  modus: 'lokal' | 'test' | 'ekte';
+  /** true hvis SMS-ene gikk til testnummeret og ikke til kunden */
+  tilTestnummer: boolean;
+  /** Hvem SMS-ene gikk til, slik det skal vises i appen */
+  mottaker: string;
+  /** Når koden slutter å gjelde, ISO-tidspunkt */
+  gyldigTil: string;
+  /** Lenken kunden fikk */
+  lenke: string;
+};
 
 export type Tilbud = {
   oppdragId: string;
@@ -27,16 +45,13 @@ export type Tilbud = {
   status: TilbudStatus;
   /** Når tilbudet ble sendt, som ISO-tidspunkt */
   sendt?: string;
+  /** Svaret fra serveren da SMS-ene ble sendt (epic 6) */
+  sms?: SmsKvittering;
   /** Når tilbudet sist ble endret, som ISO-tidspunkt */
   sistEndret?: string;
 };
 
-/** Hvor mye prisen endres når man trykker − eller + */
-export const PRIS_STEG = 500;
-/** Høyeste pris appen godtar */
-export const MAKS_PRIS = 10_000_000;
-/** Klokkeslettet oppstart får hvis ingen annet er valgt */
-export const STANDARD_KLOKKESLETT = '08:00';
+export { begrensPris, MAKS_PRIS, mangler, PRIS_STEG, STANDARD_KLOKKESLETT } from '@/data/tilbud-regler';
 
 const NØKKEL_PREFIKS = 'tilbud:';
 
@@ -50,26 +65,6 @@ export function tomtTilbud(oppdragId: string, nå = new Date()): Tilbud {
     oppstart: tilLokaltTidspunkt(nesteMandag(nå), STANDARD_KLOKKESLETT),
     status: 'utkast',
   };
-}
-
-/** Gjør prisen til et gyldig beløp: hele kroner, mellom 0 og MAKS_PRIS. */
-export function begrensPris(pris: number): number {
-  if (!Number.isFinite(pris)) return 0;
-  return Math.min(MAKS_PRIS, Math.max(0, Math.round(pris)));
-}
-
-/**
- * Sjekker om tilbudet kan sendes.
- * Svarer med en liste over det som mangler. Tom liste betyr at alt er i orden.
- */
-export function mangler(tilbud: Tilbud, nå = new Date()): string[] {
-  const feil: string[] = [];
-  if (tilbud.jobb.trim() === '') feil.push('Skriv hva jobben gjelder.');
-  if (tilbud.pris <= 0) feil.push('Legg inn en pris.');
-  const oppstart = fraLokaltTidspunkt(tilbud.oppstart);
-  if (!oppstart) feil.push('Velg oppstart.');
-  else if (oppstart.getTime() <= nå.getTime()) feil.push('Oppstart har passert. Velg en ny dato.');
-  return feil;
 }
 
 /** Henter tilbudet for et oppdrag. Finnes det ikke, får du et nytt, tomt tilbud. */
@@ -90,6 +85,7 @@ export async function hentTilbud(oppdragId: string): Promise<Tilbud> {
         typeof data.oppstart === 'string' && fraLokaltTidspunkt(data.oppstart) ? data.oppstart : tomt.oppstart,
       status: data.status === 'sendt' ? 'sendt' : 'utkast',
       sendt: typeof data.sendt === 'string' ? data.sendt : undefined,
+      sms: lesKvittering(data.sms),
       sistEndret: typeof data.sistEndret === 'string' ? data.sistEndret : undefined,
     };
   } catch {
@@ -108,4 +104,27 @@ export async function lagreTilbud(tilbud: Tilbud): Promise<Tilbud> {
 /** Sletter tilbudet for et oppdrag. */
 export async function slettTilbud(oppdragId: string): Promise<void> {
   await AsyncStorage.removeItem(NØKKEL_PREFIKS + oppdragId);
+}
+
+/** Leser en lagret SMS-kvittering. Svarer `undefined` hvis den mangler eller er ødelagt. */
+export function lesKvittering(verdi: unknown): SmsKvittering | undefined {
+  if (!verdi || typeof verdi !== 'object') return undefined;
+  const k = verdi as Partial<SmsKvittering>;
+  if (
+    typeof k.tilbudId !== 'string' ||
+    (k.modus !== 'lokal' && k.modus !== 'test' && k.modus !== 'ekte') ||
+    typeof k.mottaker !== 'string' ||
+    typeof k.gyldigTil !== 'string' ||
+    typeof k.lenke !== 'string'
+  ) {
+    return undefined;
+  }
+  return {
+    tilbudId: k.tilbudId,
+    modus: k.modus,
+    tilTestnummer: k.tilTestnummer === true,
+    mottaker: k.mottaker,
+    gyldigTil: k.gyldigTil,
+    lenke: k.lenke,
+  };
 }

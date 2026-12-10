@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LagreStatus } from '@/components/lagre-status';
 import { OppstartVelger } from '@/components/oppstart-velger';
 import { PrisVelger } from '@/components/pris-velger';
+import { SmsForhandsvisning } from '@/components/sms-forhandsvisning';
 import { TilbakeKnapp } from '@/components/tilbake-knapp';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -33,7 +34,8 @@ import { formaterKroner } from '@/utils/kroner';
  * setter fast pris og velger oppstart, slik som skjermen «3 · Tilbud» i prototypen.
  * Tilbudet lagres automatisk mens det skrives, og låses når det sendes.
  *
- * Selve SMS-en med bekreftelseskode til kunden kommer i epic 6.
+ * Når det sendes, sender serveren to SMS til kunden: tilbudet og en
+ * bekreftelseskode (epic 6, se src/data/sms.ts og src/app/api/tilbud/send+api.ts).
  */
 export default function TilbudSkjerm() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,7 +46,7 @@ export default function TilbudSkjerm() {
 
   const [prøvdSende, setPrøvdSende] = useState(false);
   const [sender, setSender] = useState(false);
-  const [sendeFeil, setSendeFeil] = useState(false);
+  const [sendeFeil, setSendeFeil] = useState<string | null>(null);
   const [notat, setNotat] = useState('');
   const rulle = useRef<ScrollViewInstance>(null);
 
@@ -84,25 +86,25 @@ export default function TilbudSkjerm() {
 
   const sendTrykk = async () => {
     Keyboard.dismiss();
-    setSendeFeil(false);
+    setSendeFeil(null);
     if (feil.length > 0) {
       setPrøvdSende(true);
       return;
     }
     const svar = await bekreft(
       `Sende tilbudet til ${kunde.navn}?`,
-      `${formaterKroner(tilbud.pris)} inkl. mva for «${tilbud.jobb.trim()}». ` +
+      `${kunde.navn} får tilbudet på ${formaterKroner(tilbud.pris)} inkl. mva og en bekreftelseskode på SMS. ` +
         `Prisen er bindende når tilbudet er sendt.`,
       'Send',
     );
     if (!svar) return;
     setSender(true);
-    const sendt = await send();
+    const resultat = await send(kunde);
     setSender(false);
-    if (sendt) {
+    if (resultat.ok) {
       rulle.current?.scrollTo({ y: 0, animated: true });
     } else {
-      setSendeFeil(true);
+      setSendeFeil(resultat.feil);
     }
   };
 
@@ -211,9 +213,14 @@ export default function TilbudSkjerm() {
             ) : null}
 
             {sendeFeil ? (
-              <ThemedText type="small" style={{ color: theme.danger }} accessibilityLiveRegion="polite">
-                Kunne ikke sende tilbudet. Prøv igjen.
-              </ThemedText>
+              <View style={[styles.feilboks, { borderColor: theme.danger }]} accessibilityLiveRegion="polite">
+                <ThemedText type="smallBold" style={{ color: theme.danger }}>
+                  Tilbudet ble ikke sendt
+                </ThemedText>
+                <ThemedText type="small" style={{ color: theme.danger }}>
+                  {sendeFeil}
+                </ThemedText>
+              </View>
             ) : null}
 
             <Pressable
@@ -228,7 +235,7 @@ export default function TilbudSkjerm() {
                 pressed && styles.trykket,
               ]}>
               <ThemedText style={[styles.hovedKnappTekst, { color: theme.onPrimary }]}>
-                {sender ? 'Sender …' : `Send til ${kunde.navn} på SMS`}
+                {sender ? 'Sender SMS …' : `Send til ${kunde.navn} på SMS`}
               </ThemedText>
             </Pressable>
 
@@ -301,9 +308,10 @@ function SendtTilbud({
         </ThemedText>
       </View>
 
-      <ThemedText type="small" themeColor="textSecondary" style={styles.midtstilt}>
-        SMS-en med bekreftelseskode til kunden kommer i epic 6.
-      </ThemedText>
+      <SmsStatus tilbud={tilbud} />
+      {tilbud.sms ? (
+        <SmsForhandsvisning tilbud={tilbud} kundeNavn={kunde.navn} lenke={tilbud.sms.lenke} />
+      ) : null}
 
       <Pressable
         onPress={onTilbake}
@@ -324,6 +332,46 @@ function SendtTilbud({
         </Pressable>
       ) : null}
     </>
+  );
+}
+
+/** Hvordan SMS-ene ble sendt, og hvor lenge koden gjelder. */
+function SmsStatus({ tilbud }: { tilbud: Tilbud }) {
+  const theme = useTheme();
+  const sms = tilbud.sms;
+  if (!sms) {
+    return (
+      <ThemedText type="small" themeColor="textSecondary">
+        Sendt før SMS-utsendelsen var på plass, så kunden har ikke fått SMS.
+      </ThemedText>
+    );
+  }
+
+  const tekst = {
+    lokal:
+      'Ingen SMS-tjeneste er satt opp, så ingen SMS ble sendt. Tekstene står i terminalen der Expo kjører.',
+    test: 'Testmodus: LINK Mobility godtok SMS-ene, men sendte dem ikke.',
+    ekte: sms.tilTestnummer
+      ? `SMS-ene ble sendt til ${sms.mottaker}, ikke til kunden.`
+      : `SMS-ene ble sendt til ${sms.mottaker}.`,
+  }[sms.modus];
+  const gyldigTil = new Date(sms.gyldigTil);
+  const erTest = sms.modus !== 'ekte' || sms.tilTestnummer;
+
+  return (
+    <View
+      style={[
+        styles.smsBoks,
+        erTest
+          ? { backgroundColor: theme.backgroundElement, borderColor: theme.border }
+          : { backgroundColor: theme.background, borderColor: theme.border },
+      ]}>
+      <ThemedText type="small">{tekst}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        Koden gjelder til {formaterDatoKort(tilIsoDato(gyldigTil)).toLowerCase()} kl.{' '}
+        {formaterKlokkeslett(gyldigTil)}.
+      </ThemedText>
+    </View>
   );
 }
 
@@ -417,6 +465,12 @@ const styles = StyleSheet.create({
   },
   sekundærKnappTekst: {
     fontSize: 16,
+  },
+  smsBoks: {
+    borderWidth: 1,
+    borderRadius: Radius.small,
+    padding: Spacing.three - Spacing.one,
+    gap: Spacing.one,
   },
   sendtBoks: {
     borderWidth: 1,
