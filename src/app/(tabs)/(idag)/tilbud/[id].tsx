@@ -19,6 +19,7 @@ import { TilbakeKnapp } from '@/components/tilbake-knapp';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { hentBefaring, kundensTelefon } from '@/data/befaringer';
+import { ryddMobilnummer } from '@/utils/telefon';
 import { type Kunde, hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { mangler, type Tilbud } from '@/data/tilbud';
 import { useTheme } from '@/hooks/use-theme';
@@ -121,6 +122,10 @@ export default function TilbudSkjerm() {
     // Hent nummeret på nytt i tilfelle det nettopp ble endret på befaringen.
     const befaring = id ? await hentBefaring(id).catch(() => undefined) : undefined;
     const mottaker = befaring ? kundensTelefon(befaring, kunde) : telefon;
+    if (!ryddMobilnummer(mottaker)) {
+      setSendeFeil(MANGLER_NUMMER);
+      return;
+    }
     const svar = await bekreft(
       `Sende tilbudet til ${kunde.navn}?`,
       `${kunde.navn} får tilbudet på ${formaterKroner(tilbud.pris)} inkl. mva og en bekreftelseskode ` +
@@ -270,9 +275,15 @@ export default function TilbudSkjerm() {
                 {sender ? 'Sender SMS …' : `Send til ${kunde.navn} på SMS`}
               </ThemedText>
             </Pressable>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.midtstilt}>
-              Sendes til tlf. {telefon}. Nummeret kan endres på befaringen.
-            </ThemedText>
+            {telefon ? (
+              <ThemedText type="small" themeColor="textSecondary" style={styles.midtstilt}>
+                Sendes til tlf. {telefon}. Nummeret kan endres på befaringen.
+              </ThemedText>
+            ) : sendeFeil !== MANGLER_NUMMER ? (
+              <ThemedText type="small" style={[styles.midtstilt, { color: theme.danger }]}>
+                {MANGLER_NUMMER}
+              </ThemedText>
+            ) : null}
 
             <LagreStatus status={status} />
           </>
@@ -281,6 +292,9 @@ export default function TilbudSkjerm() {
     </SafeAreaView>
   );
 }
+
+/** Når kunden ikke har mobilnummer, for eksempel i testdataene */
+const MANGLER_NUMMER = 'Kunden mangler mobilnummer. Legg det inn med «Legg til» på befaringen.';
 
 /** «Angreskjema legges ved automatisk». Alltid på, så den kan ikke skrus av. */
 function Angreskjema() {
@@ -380,7 +394,8 @@ function SendtTilbud({
         <ThemedText style={styles.kortLinje}>Oppstart: {formaterOppstart(tilbud.oppstart)}</ThemedText>
         <ThemedText style={styles.kortLinje}>✓ Angreskjema lagt ved</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Til {kunde.navn}, tlf. {tilbud.telefon ?? kunde.telefon}
+          Til {kunde.navn}
+          {(tilbud.telefon ?? kunde.telefon) ? `, tlf. ${tilbud.telefon ?? kunde.telefon}` : ''}
         </ThemedText>
       </View>
 

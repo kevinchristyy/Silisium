@@ -15,6 +15,8 @@ import { ryddMobilnummer } from '@/utils/telefon';
  * Det nye nummeret lagres på befaringen (se src/data/befaringer.ts), og tilbudet
  * sendes på SMS til det. Nummeret i oppdraget endres ikke. Bare norske mobilnumre
  * godtas, fordi tilbudet og koden sendes på SMS.
+ *
+ * Mangler kunden nummer, som i testdataene, står det «Mangler mobilnummer» og «Legg til».
  */
 /** Nummeret med harde mellomrom, så det ikke deles over to linjer */
 function hel(nummer: string) {
@@ -46,7 +48,9 @@ export function TelefonFelt({
   const [feil, setFeil] = useState<string | null>(null);
 
   const original = ryddMobilnummer(fraOppdraget) ?? fraOppdraget;
-  const endret = (ryddMobilnummer(telefon) ?? telefon) !== original;
+  const harNummer = telefon.trim() !== '';
+  // «Endret» gir bare mening når oppdraget har et nummer fra før.
+  const endret = original !== '' && (ryddMobilnummer(telefon) ?? telefon) !== original;
 
   const startRedigering = () => {
     setTekst(telefon);
@@ -80,22 +84,28 @@ export function TelefonFelt({
     return (
       <View style={styles.visning}>
         <View style={styles.rad}>
-          <Pressable
-            onPress={() => Linking.openURL(`tel:${telefon.replace(/\s/g, '')}`)}
-            accessibilityRole="link"
-            accessibilityLabel={`Ring ${kundeNavn} på ${telefon}`}>
-            <ThemedText style={[styles.nummer, { color: theme.accent }]}>Tlf. {hel(telefon)}</ThemedText>
-          </Pressable>
+          {harNummer ? (
+            <Pressable
+              onPress={() => Linking.openURL(`tel:${telefon.replace(/\s/g, '')}`)}
+              accessibilityRole="link"
+              accessibilityLabel={`Ring ${kundeNavn} på ${telefon}`}>
+              <ThemedText style={[styles.nummer, { color: theme.accent }]}>Tlf. {hel(telefon)}</ThemedText>
+            </Pressable>
+          ) : (
+            <ThemedText style={[styles.nummer, { color: theme.textSecondary }]}>Mangler mobilnummer</ThemedText>
+          )}
           <Pressable
             onPress={startRedigering}
             disabled={!redigerbar}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={`Endre telefonnummeret til ${kundeNavn}`}
+            accessibilityLabel={
+              harNummer ? `Endre telefonnummeret til ${kundeNavn}` : `Legg til mobilnummeret til ${kundeNavn}`
+            }
             accessibilityState={{ disabled: !redigerbar }}
             style={({ pressed }) => [styles.endreKnapp, (pressed || !redigerbar) && styles.dempet]}>
             <ThemedText type="smallBold" style={{ color: theme.accent }}>
-              Endre
+              {harNummer ? 'Endre' : 'Legg til'}
             </ThemedText>
           </Pressable>
         </View>

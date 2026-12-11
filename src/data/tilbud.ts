@@ -23,7 +23,7 @@ export type SmsKvittering = {
   tilbudId: string;
   /** «lokal»: ingenting sendt, «test»: LINK testmodus, «ekte»: sendt på ordentlig */
   modus: 'lokal' | 'test' | 'ekte';
-  /** true hvis SMS-ene gikk til testnummeret og ikke til kunden */
+  /** true hvis SMS-ene gikk til testnummeret og ikke til kunden. Bare i tilbud sendt før #11. */
   tilTestnummer: boolean;
   /** Hvem SMS-ene gikk til, slik det skal vises i appen */
   mottaker: string;

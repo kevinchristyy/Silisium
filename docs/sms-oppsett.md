@@ -33,7 +33,6 @@ Legg dem inn på **github.com → Settings → Codespaces → Secrets**, med til
 |---|---|---|
 | `LINK_API_TOKEN` | Token fra LINK-portalen: API administration → API access data → API tokens | Nei. Uten den kjører SMS i *lokal* modus. |
 | `SMS_MODUS` | `ekte` for å sende SMS på ordentlig. Alt annet gir testmodus. | Nei |
-| `SMS_TESTNUMMER` | Mobilnummeret ekte SMS skal til, for eksempel `4791234567` | Ja, hvis `SMS_MODUS=ekte` |
 | `SMS_AVSENDER` | Avsendernavn, maks 11 tegn. Standard: `Nordbygg AS` | Nei |
 
 Hemmelighetene gjelder bare for den som har lagt dem inn. Andre i gruppen får lokal modus til de legger inn sine egne.
@@ -44,9 +43,9 @@ Hemmelighetene gjelder bare for den som har lagt dem inn. Andre i gruppen får l
 |---|---|---|
 | **lokal** | Ingen `LINK_API_TOKEN` | Ingenting sendes. SMS-ene, med koden, skrives ut i terminalen der Expo kjører. |
 | **test** | Token, men ikke `SMS_MODUS=ekte` | LINK tar imot og sjekker SMS-ene (`"test": true`), men sender dem ikke. Bruker ingen SMS fra prøveperioden. |
-| **ekte** | Token og `SMS_MODUS=ekte` | SMS-ene sendes, men **alltid til `SMS_TESTNUMMER`, aldri til kunden**. |
+| **ekte** | Token og `SMS_MODUS=ekte` | SMS-ene sendes **til kundens mobilnummer**, det som står på befaringen. |
 
-Hvorfor aldri til kunden ennå? Appen har ingen innlogging før sprint 3. Uten innlogging kunne hvem som helst som kjenner adressen til serveren sendt SMS fra kontoen vår.
+**Viktig om ekte modus:** Appen har ingen innlogging før sprint 3. Den som kjenner tunnel-adressen til serveren, kan derfor sende SMS fra LINK-kontoen. Slå på ekte modus bare når dere tester eller viser appen, og fjern `SMS_MODUS` igjen etterpå. `SMS_TESTNUMMER` brukes ikke lenger.
 
 Prøveperioden hos LINK har 50 SMS og varer til 24. desember 2026. Ett sendt tilbud bruker 2–3 SMS. Bruk testmodus til vanlig utvikling.
 
@@ -74,11 +73,13 @@ For å teste: send et tilbud fra appen, åpne lenken (står i forhåndsvisningen
 
 ## Hvilket nummer SMS-en går til
 
-Tilbudet sendes til kundens mobilnummer fra oppdraget. Håndverkeren kan endre nummeret på befaringen med **«Endre»** ved telefonnummeret (`src/components/telefon-felt.tsx`). Det nye nummeret lagres på befaringen, og tilbudet sendes dit. Nummeret i oppdraget endres ikke. Bare norske mobilnumre godtas.
+Tilbudet sendes til kundens mobilnummer. Det legges inn eller endres på befaringen med **«Legg til»** eller **«Endre»** ved telefonnummeret (`src/components/telefon-felt.tsx`). Bare norske mobilnumre godtas.
+
+**Kundene i testdataene har ikke telefonnummer.** Oppdiktede numre som «400 00 001» er vanlige mobilnumre som kan tilhøre ekte personer, og i ekte modus ville de fått SMS-en. Derfor må nummeret legges inn på befaringen før tilbudet kan sendes. Ikke legg ekte numre i testdataene: repoet er offentlig.
 
 Nummeret tilbudet ble sendt til lagres på tilbudet, og «Send meg en ny kode» bruker det samme nummeret.
 
-I **ekte** modus går SMS-ene fortsatt til `SMS_TESTNUMMER`, uansett hvilket nummer som står på befaringen. Det er sperren mot at hvem som helst kan sende SMS fra kontoen vår, så lenge appen ikke har innlogging.
+For å teste med ekte SMS: legg inn ditt eget nummer (eller et gruppemedlems, med lov) på befaringen, og send tilbudet.
 
 ## Personvern
 

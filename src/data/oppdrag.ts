@@ -1,7 +1,8 @@
 /**
  * Testdata for OneDev feltapp.
  *
- * Alt her er oppdiktet: kunder, adresser, telefonnumre og oppdrag.
+ * Alt her er oppdiktet: kunder, adresser og oppdrag. Kundene har ikke telefonnummer,
+ * se `telefon` under.
  * Innholdet følger Figma-prototypen (Nordbygg AS, tømreren Ola Nordli og kundene
  * Hansen, Kari, Nilsen og Fenn). Koordinatene er omtrentlige punkter i Oslo
  * og er bare ment for kartet.
@@ -26,6 +27,11 @@ export type OppdragsStatus =
 export type Kunde = {
   id: string;
   navn: string;
+  /**
+   * Kundens mobilnummer, som «912 34 567». Tomt i testdataene, fordi oppdiktede numre
+   * kan tilhøre ekte personer, og SMS-ene sendes på ordentlig. Håndverkeren legger
+   * inn nummeret på befaringen.
+   */
   telefon: string;
   adresse: string;
   postnummer: string;
@@ -69,7 +75,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-hansen',
     navn: 'Hansen',
-    telefon: '400 00 001',
+    telefon: '',
     adresse: 'Storgata 12',
     postnummer: '0155',
     poststed: 'Oslo',
@@ -78,7 +84,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-kari',
     navn: 'Kari',
-    telefon: '400 00 002',
+    telefon: '',
     adresse: 'Granveien 9A',
     postnummer: '0371',
     poststed: 'Oslo',
@@ -87,7 +93,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-nilsen',
     navn: 'Nilsen',
-    telefon: '400 00 003',
+    telefon: '',
     adresse: 'Kirkeveien 45',
     postnummer: '0368',
     poststed: 'Oslo',
@@ -96,7 +102,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-fenn',
     navn: 'Fenn',
-    telefon: '400 00 004',
+    telefon: '',
     adresse: 'Hegersgate 5',
     postnummer: '0356',
     poststed: 'Oslo',
@@ -105,7 +111,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-berg',
     navn: 'Berg',
-    telefon: '400 00 005',
+    telefon: '',
     adresse: 'Thereses gate 8',
     postnummer: '0358',
     poststed: 'Oslo',
@@ -114,7 +120,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-lie',
     navn: 'Lie',
-    telefon: '400 00 006',
+    telefon: '',
     adresse: 'Ullevålsveien 40',
     postnummer: '0171',
     poststed: 'Oslo',
@@ -123,7 +129,7 @@ export const kunder: Kunde[] = [
   {
     id: 'k-dahl',
     navn: 'Dahl',
-    telefon: '400 00 007',
+    telefon: '',
     adresse: 'Bogstadveien 20',
     postnummer: '0355',
     poststed: 'Oslo',

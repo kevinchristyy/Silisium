@@ -129,12 +129,14 @@ export default function AvtaleSkjerm() {
           <ThemedText style={styles.linje}>
             {kunde.adresse}, {kunde.postnummer} {kunde.poststed}
           </ThemedText>
-          <Pressable
-            onPress={() => Linking.openURL(`tel:${avtale.telefon.replace(/\s/g, '')}`)}
-            accessibilityRole="link"
-            accessibilityLabel={`Ring ${kunde.navn} på ${avtale.telefon}`}>
-            <ThemedText style={[styles.linje, { color: theme.accent }]}>Tlf. {avtale.telefon}</ThemedText>
-          </Pressable>
+          {avtale.telefon ? (
+            <Pressable
+              onPress={() => Linking.openURL(`tel:${avtale.telefon.replace(/\s/g, '')}`)}
+              accessibilityRole="link"
+              accessibilityLabel={`Ring ${kunde.navn} på ${avtale.telefon}`}>
+              <ThemedText style={[styles.linje, { color: theme.accent }]}>Tlf. {avtale.telefon}</ThemedText>
+            </Pressable>
+          ) : null}
           <ThemedText style={styles.pris}>{formaterKroner(avtale.pris)} (tilbud)</ThemedText>
         </View>
 
