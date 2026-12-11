@@ -6,7 +6,9 @@ import { OppdragRad } from '@/components/oppdrag-rad';
 import { Skjerm } from '@/components/skjerm';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { hentDagsoversikt, hentKunde } from '@/data/oppdrag';
+import { avtaleIdFraOppdrag } from '@/data/avtaler';
+import { hentDagsoversikt, hentKunde, type Oppdrag } from '@/data/oppdrag';
+import { useOppdragsliste } from '@/hooks/use-oppdrag';
 import { useTheme } from '@/hooks/use-theme';
 import { formaterDato, idag } from '@/utils/dato';
 
@@ -17,10 +19,15 @@ import { formaterDato, idag } from '@/utils/dato';
  * Oppdrag som er avtalt, avslått eller ferdige vises ikke, slik som i prototypen.
  * Kartet over listen viser de samme oppdragene (epic 3: Oppdrag på kart).
  * Trykk på et oppdrag åpner befaringen (epic 4: Registrering under befaring).
+ *
+ * Statusen følger tilbudet (epic 8). Når kunden har svart, forsvinner befaringen
+ * fra listen, og en avtalt jobb vises som «Arbeid» på avtalt dag. Trykk på den
+ * åpner avtalen.
  */
 export default function IdagSkjerm() {
   const theme = useTheme();
-  const { aktive, antallAvsluttet, antallPrioritert } = hentDagsoversikt();
+  const { oppdrag } = useOppdragsliste();
+  const { aktive, antallAvsluttet, antallPrioritert } = hentDagsoversikt(oppdrag.filter((o) => o.dato === idag()));
 
   return (
     <Skjerm tittel="I dag" undertittel={formaterDato(idag())}>
@@ -33,7 +40,7 @@ export default function IdagSkjerm() {
               key={oppdrag.id}
               oppdrag={oppdrag}
               kunde={hentKunde(oppdrag.kundeId)}
-              onPress={() => router.push({ pathname: '/befaring/[id]', params: { id: oppdrag.id } })}
+              onPress={() => åpneOppdrag(oppdrag)}
             />
           ))}
         </View>
@@ -52,6 +59,13 @@ export default function IdagSkjerm() {
       </ThemedText>
     </Skjerm>
   );
+}
+
+/** Befaringen, eller avtalen hvis oppdraget er en avtalt jobb (epic 8). */
+function åpneOppdrag(oppdrag: Oppdrag) {
+  const avtaleId = avtaleIdFraOppdrag(oppdrag.id);
+  if (avtaleId) router.push({ pathname: '/avtale/[id]', params: { id: avtaleId } });
+  else router.push({ pathname: '/befaring/[id]', params: { id: oppdrag.id } });
 }
 
 /**

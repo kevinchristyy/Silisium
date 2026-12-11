@@ -2,6 +2,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { Colors } from '@/constants/theme';
 import { antallUleste } from '@/data/meldinger';
+import { antallNyeVarsler, useVarsler } from '@/data/varsler';
 
 const farger = Colors.light;
 
@@ -15,7 +16,8 @@ const farger = Colors.light;
  * Webversjonen av fanelinjen ligger i app-tabs.web.tsx.
  */
 export default function AppTabs() {
-  const uleste = antallUleste();
+  // Uleste meldinger og nye varsler om kundesvar (epic 8)
+  const uleste = antallUleste() + antallNyeVarsler(useVarsler());
 
   return (
     <NativeTabs

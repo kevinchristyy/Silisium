@@ -11,6 +11,7 @@ import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { antallUleste } from '@/data/meldinger';
+import { antallNyeVarsler, useVarsler } from '@/data/varsler';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -18,6 +19,9 @@ import { useTheme } from '@/hooks/use-theme';
  * Samme faner som på telefonen, se app-tabs.tsx.
  */
 export default function AppTabs() {
+  // Uleste meldinger og nye varsler om kundesvar (epic 8)
+  const uleste = antallUleste() + antallNyeVarsler(useVarsler());
+
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
@@ -30,7 +34,7 @@ export default function AppTabs() {
             <FaneKnapp>Kalender</FaneKnapp>
           </TabTrigger>
           <TabTrigger name="meldinger" href="/meldinger" asChild>
-            <FaneKnapp merke={antallUleste()}>Meldinger</FaneKnapp>
+            <FaneKnapp merke={uleste}>Meldinger</FaneKnapp>
           </TabTrigger>
           <TabTrigger name="meg" href="/meg" asChild>
             <FaneKnapp>Meg</FaneKnapp>

@@ -23,6 +23,7 @@ import { type Kunde, hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { mangler, type Tilbud } from '@/data/tilbud';
 import { useTheme } from '@/hooks/use-theme';
 import type { TilbudForKunde } from '@/data/kundesvar';
+import { markerSett, registrerKundesvar } from '@/data/varsler';
 import { useKundesvar } from '@/hooks/use-kundesvar';
 import { useTilbud } from '@/hooks/use-tilbud';
 import { bekreft } from '@/utils/bekreft';
@@ -51,8 +52,18 @@ export default function TilbudSkjerm() {
   const server = useKundesvar(tilbud.sms?.tilbudId, venterPåSvar);
   const nyttSvar = server?.svar;
   useEffect(() => {
-    if (nyttSvar && venterPåSvar) oppdater({ kundeSvar: nyttSvar });
-  }, [nyttSvar, venterPåSvar, oppdater]);
+    if (nyttSvar && venterPåSvar) {
+      oppdater({ kundeSvar: nyttSvar });
+      // Håndverkeren ser svaret her, så varselet lagres som sett (epic 8).
+      void registrerKundesvar({ ...tilbud, kundeSvar: nyttSvar }, nyttSvar, true);
+    }
+  }, [nyttSvar, venterPåSvar, oppdater, tilbud]);
+
+  // Har varselet om svaret kommet før skjermen ble åpnet, er det sett nå.
+  const besvartTilbudId = tilbud.kundeSvar ? tilbud.sms?.tilbudId : undefined;
+  useEffect(() => {
+    if (besvartTilbudId) markerSett(besvartTilbudId);
+  }, [besvartTilbudId]);
 
   const [prøvdSende, setPrøvdSende] = useState(false);
   const [sender, setSender] = useState(false);
@@ -158,6 +169,7 @@ export default function TilbudSkjerm() {
             tilbud={tilbud}
             kunde={kunde}
             server={server}
+            onSeAvtale={() => id && router.push({ pathname: '/avtale/[id]', params: { id } })}
             onTilbake={() => router.dismissTo('/')}
             onSlett={__DEV__ ? slettTrykk : undefined}
           />
@@ -293,6 +305,7 @@ function SendtTilbud({
   tilbud,
   kunde,
   server,
+  onSeAvtale,
   onTilbake,
   onSlett,
 }: {
@@ -300,6 +313,8 @@ function SendtTilbud({
   kunde: Kunde;
   /** Siste status fra serveren, mens vi venter på svar */
   server: TilbudForKunde | null;
+  /** Åpner avtalen når kunden har godtatt (epic 8) */
+  onSeAvtale: () => void;
   onTilbake: () => void;
   onSlett?: () => void;
 }) {
@@ -327,6 +342,11 @@ function SendtTilbud({
           <ThemedText type="small" style={{ color: theme.info }}>
             Bekreftet med SMS-kode {formaterTidspunkt(svar.tidspunkt)}
           </ThemedText>
+          <Pressable onPress={onSeAvtale} accessibilityRole="button" hitSlop={8} style={styles.lenkeKnapp}>
+            <ThemedText type="smallBold" style={{ color: theme.accent }}>
+              Se avtalen ›
+            </ThemedText>
+          </Pressable>
         </View>
       ) : svar?.type === 'avslatt' ? (
         <View

@@ -1,8 +1,26 @@
+import { StyleSheet, View } from 'react-native';
+
+import AppTabs from '@/components/app-tabs';
+import { Tilbudsvarsel } from '@/components/tilbudsvarsel';
+import { useTilbudsvakt } from '@/hooks/use-tilbudsvakt';
+
 /**
- * Håndverkerens app med fanelinjen nederst (I dag, Kalender, Meldinger og Meg).
- *
- * Alle skjermene til håndverkeren ligger i mappen (tabs). Kundens nettside
- * (src/app/svar) ligger utenfor, så kunden ikke ser fanelinjen.
- * Mappenavn i parentes blir ikke en del av adressen, så «I dag» er fortsatt «/».
+ * Håndverkerens app: fanelinjen (src/components/app-tabs.tsx), og varselet øverst
+ * når en kunde har svart på et tilbud (epic 8).
  */
-export { default } from '@/components/app-tabs';
+export default function FaneLayout() {
+  useTilbudsvakt();
+
+  return (
+    <View style={styles.fyll}>
+      <AppTabs />
+      <Tilbudsvarsel />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fyll: {
+    flex: 1,
+  },
+});

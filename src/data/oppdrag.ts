@@ -279,7 +279,7 @@ export type Dagsoversikt = {
 
 /** Alt «I dag»-skjermen trenger om dagens oppdrag. */
 export function hentDagsoversikt(oppdragIDag: Oppdrag[] = hentDagensOppdrag()): Dagsoversikt {
-  const aktive = oppdragIDag.filter(erAktivt);
+  const aktive = [...oppdragIDag].sort((a, b) => a.tid.localeCompare(b.tid)).filter(erAktivt);
   return {
     aktive,
     antallAvsluttet: oppdragIDag.length - aktive.length,
