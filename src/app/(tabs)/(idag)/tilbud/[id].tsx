@@ -18,7 +18,7 @@ import { SmsForhandsvisning } from '@/components/sms-forhandsvisning';
 import { TilbakeKnapp } from '@/components/tilbake-knapp';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { hentBefaring } from '@/data/befaringer';
+import { hentBefaring, kundensTelefon } from '@/data/befaringer';
 import { type Kunde, hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { mangler, type Tilbud } from '@/data/tilbud';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,15 +58,20 @@ export default function TilbudSkjerm() {
   const [sender, setSender] = useState(false);
   const [sendeFeil, setSendeFeil] = useState<string | null>(null);
   const [notat, setNotat] = useState('');
+  /** Mobilnummeret hvis det er endret på befaringen */
+  const [endretTelefon, setEndretTelefon] = useState<string | undefined>(undefined);
   const rulle = useRef<ScrollViewInstance>(null);
 
-  // Notatet fra befaringen kan brukes som beskrivelse i tilbudet.
+  // Notatet fra befaringen kan brukes som beskrivelse i tilbudet,
+  // og tilbudet sendes til mobilnummeret derfra hvis det er endret.
   useEffect(() => {
     if (!id) return;
     let avbrutt = false;
     hentBefaring(id)
       .then((befaring) => {
-        if (!avbrutt) setNotat(befaring.notat.trim());
+        if (avbrutt) return;
+        setNotat(befaring.notat.trim());
+        setEndretTelefon(befaring.telefon);
       })
       .catch(() => {});
     return () => {
@@ -93,6 +98,7 @@ export default function TilbudSkjerm() {
 
   const feil = mangler(tilbud);
   const visFeil = prøvdSende && feil.length > 0;
+  const telefon = endretTelefon ?? kunde.telefon;
 
   const sendTrykk = async () => {
     Keyboard.dismiss();
@@ -101,15 +107,18 @@ export default function TilbudSkjerm() {
       setPrøvdSende(true);
       return;
     }
+    // Hent nummeret på nytt i tilfelle det nettopp ble endret på befaringen.
+    const befaring = id ? await hentBefaring(id).catch(() => undefined) : undefined;
+    const mottaker = befaring ? kundensTelefon(befaring, kunde) : telefon;
     const svar = await bekreft(
       `Sende tilbudet til ${kunde.navn}?`,
-      `${kunde.navn} får tilbudet på ${formaterKroner(tilbud.pris)} inkl. mva og en bekreftelseskode på SMS. ` +
-        `Prisen er bindende når tilbudet er sendt.`,
+      `${kunde.navn} får tilbudet på ${formaterKroner(tilbud.pris)} inkl. mva og en bekreftelseskode ` +
+        `på SMS til ${mottaker}. Prisen er bindende når tilbudet er sendt.`,
       'Send',
     );
     if (!svar) return;
     setSender(true);
-    const resultat = await send(kunde);
+    const resultat = await send({ ...kunde, telefon: mottaker });
     setSender(false);
     if (resultat.ok) {
       rulle.current?.scrollTo({ y: 0, animated: true });
@@ -249,6 +258,9 @@ export default function TilbudSkjerm() {
                 {sender ? 'Sender SMS …' : `Send til ${kunde.navn} på SMS`}
               </ThemedText>
             </Pressable>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.midtstilt}>
+              Sendes til tlf. {telefon}. Nummeret kan endres på befaringen.
+            </ThemedText>
 
             <LagreStatus status={status} />
           </>
@@ -348,7 +360,7 @@ function SendtTilbud({
         <ThemedText style={styles.kortLinje}>Oppstart: {formaterOppstart(tilbud.oppstart)}</ThemedText>
         <ThemedText style={styles.kortLinje}>✓ Angreskjema lagt ved</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Til {kunde.navn}, tlf. {kunde.telefon}
+          Til {kunde.navn}, tlf. {tilbud.telefon ?? kunde.telefon}
         </ThemedText>
       </View>
 

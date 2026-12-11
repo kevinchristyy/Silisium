@@ -46,6 +46,8 @@ export type Tilbud = {
   status: TilbudStatus;
   /** Når tilbudet ble sendt, som ISO-tidspunkt */
   sendt?: string;
+  /** Kundens mobilnummer da tilbudet ble sendt, som «912 34 567» */
+  telefon?: string;
   /** Svaret fra serveren da SMS-ene ble sendt (epic 6) */
   sms?: SmsKvittering;
   /** Kundens svar, hentet fra serveren (epic 7) */
@@ -88,6 +90,7 @@ export async function hentTilbud(oppdragId: string): Promise<Tilbud> {
         typeof data.oppstart === 'string' && fraLokaltTidspunkt(data.oppstart) ? data.oppstart : tomt.oppstart,
       status: data.status === 'sendt' ? 'sendt' : 'utkast',
       sendt: typeof data.sendt === 'string' ? data.sendt : undefined,
+      telefon: typeof data.telefon === 'string' ? data.telefon : undefined,
       sms: lesKvittering(data.sms),
       kundeSvar: lesKundeSvar(data.kundeSvar),
       sistEndret: typeof data.sistEndret === 'string' ? data.sistEndret : undefined,

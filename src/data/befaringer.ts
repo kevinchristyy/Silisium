@@ -10,11 +10,19 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { Kunde } from '@/data/oppdrag';
+import { ryddMobilnummer } from '@/utils/telefon';
+
 export type Befaring = {
   oppdragId: string;
   notat: string;
   /** Henvisninger til bildene på telefonen */
   bilder: string[];
+  /**
+   * Kundens mobilnummer, hvis håndverkeren har endret det på befaringen, som «912 34 567».
+   * Mangler det, brukes nummeret fra oppdraget. Tilbudet sendes på SMS til dette nummeret.
+   */
+  telefon?: string;
   /** Når befaringen sist ble endret, som ISO-tidspunkt */
   sistEndret?: string;
 };
@@ -37,6 +45,7 @@ export async function hentBefaring(oppdragId: string): Promise<Befaring> {
       oppdragId,
       notat: typeof data.notat === 'string' ? data.notat : '',
       bilder: Array.isArray(data.bilder) ? data.bilder.filter((b) => typeof b === 'string') : [],
+      telefon: typeof data.telefon === 'string' ? ryddMobilnummer(data.telefon) : undefined,
       sistEndret: typeof data.sistEndret === 'string' ? data.sistEndret : undefined,
     };
   } catch {
@@ -55,4 +64,9 @@ export async function lagreBefaring(befaring: Befaring): Promise<Befaring> {
 /** Sletter befaringen for et oppdrag. */
 export async function slettBefaring(oppdragId: string): Promise<void> {
   await AsyncStorage.removeItem(NØKKEL_PREFIKS + oppdragId);
+}
+
+/** Nummeret tilbudet skal sendes til: det endrede nummeret fra befaringen, ellers nummeret fra oppdraget. */
+export function kundensTelefon(befaring: Pick<Befaring, 'telefon'>, kunde: Pick<Kunde, 'telefon'>): string {
+  return befaring.telefon ?? kunde.telefon;
 }

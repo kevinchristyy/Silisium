@@ -20,6 +20,15 @@ export function tilSmsNummer(telefon: string): string | undefined {
   return `47${sifre}`;
 }
 
+/**
+ * Rydder et mobilnummer som håndverkeren har skrevet: «91234567» → «912 34 567».
+ * Svarer `undefined` hvis det ikke er et norsk mobilnummer.
+ */
+export function ryddMobilnummer(telefon: string): string | undefined {
+  const nummer = tilSmsNummer(telefon);
+  return nummer ? formaterMobilnummer(nummer) : undefined;
+}
+
 /** «4791234567» → «912 34 567» */
 export function formaterMobilnummer(smsNummer: string): string {
   const sifre = smsNummer.startsWith('47') && smsNummer.length === 10 ? smsNummer.slice(2) : smsNummer;
