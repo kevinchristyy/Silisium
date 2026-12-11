@@ -20,7 +20,7 @@ export function useTilbud(oppdragId: string) {
   });
 
   /**
-   * Sender tilbudet til kunden. Svarer `{ ok: true }` hvis SMS-ene ble sendt,
+   * Sender tilbudet til kunden, på nummeret i `kunde.telefon`. Svarer `{ ok: true }` hvis SMS-ene ble sendt,
    * ellers en feilmelding som kan vises til håndverkeren.
    */
   const send = useCallback(
@@ -33,7 +33,7 @@ export function useTilbud(oppdragId: string) {
         return { ok: false, feil: feil instanceof Error ? feil.message : 'Kunne ikke sende tilbudet.' };
       }
       // SMS-ene er sendt. Lås tilbudet, også om lagringen på telefonen skulle feile.
-      oppdater({ ...ryddet, status: 'sendt', sendt: new Date().toISOString(), sms });
+      oppdater({ ...ryddet, status: 'sendt', sendt: new Date().toISOString(), telefon: kunde.telefon, sms });
       await lagreNå();
       return { ok: true };
     },

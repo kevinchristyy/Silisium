@@ -72,6 +72,14 @@ Håndverkerens app spør `GET /api/tilbud/[id]` hvert 10. sekund mens tilbudet e
 
 For å teste: send et tilbud fra appen, åpne lenken (står i forhåndsvisningen av SMS-en og i terminalen) i nettleseren, og bruk koden fra terminalen.
 
+## Hvilket nummer SMS-en går til
+
+Tilbudet sendes til kundens mobilnummer fra oppdraget. Håndverkeren kan endre nummeret på befaringen med **«Endre»** ved telefonnummeret (`src/components/telefon-felt.tsx`). Det nye nummeret lagres på befaringen, og tilbudet sendes dit. Nummeret i oppdraget endres ikke. Bare norske mobilnumre godtas.
+
+Nummeret tilbudet ble sendt til lagres på tilbudet, og «Send meg en ny kode» bruker det samme nummeret.
+
+I **ekte** modus går SMS-ene fortsatt til `SMS_TESTNUMMER`, uansett hvilket nummer som står på befaringen. Det er sperren mot at hvem som helst kan sende SMS fra kontoen vår, så lenge appen ikke har innlogging.
+
 ## Personvern
 
 - Kundens telefonnummer og tilbudet sendes til LINK Mobility, som er databehandler for SMS-utsendelsen.

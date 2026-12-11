@@ -5,10 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BefaringBilder } from '@/components/befaring-bilder';
 import { LagreStatus } from '@/components/lagre-status';
+import { TelefonFelt } from '@/components/telefon-felt';
 import { TilbakeKnapp } from '@/components/tilbake-knapp';
 import { ThemedText } from '@/components/themed-text';
 import { TypeEtikett } from '@/components/type-etikett';
 import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { kundensTelefon } from '@/data/befaringer';
 import { hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { hentTilbudForKunde, type KundeSvar } from '@/data/kundesvar';
 import { hentTilbud, lagreTilbud } from '@/data/tilbud';
@@ -21,7 +23,8 @@ import { googleMapsVeibeskrivelse } from '@/utils/kart';
  * Befaringen (epic 4: Registrering under befaring).
  *
  * Åpnes ved å trykke på et oppdrag på «I dag». Viser tid, adresse og telefon,
- * og lar håndverkeren skrive notat og legge til bilder. Alt lagres automatisk
+ * og lar håndverkeren skrive notat, legge til bilder og endre kundens
+ * mobilnummer (se src/components/telefon-felt.tsx). Alt lagres automatisk
  * på telefonen (se src/hooks/use-befaring.ts).
  *
  * Knappen «Lag tilbud» åpner tilbudet (epic 5: Tilbudshåndtering).
@@ -124,12 +127,14 @@ export default function BefaringSkjerm() {
           <ThemedText style={styles.kortLinje}>
             {kunde.adresse}, {kunde.postnummer} {kunde.poststed}
           </ThemedText>
-          <Pressable
-            onPress={() => Linking.openURL(`tel:${kunde.telefon.replace(/\s/g, '')}`)}
-            accessibilityRole="link"
-            accessibilityLabel={`Ring ${kunde.navn} på ${kunde.telefon}`}>
-            <ThemedText style={[styles.kortLinje, { color: theme.accent }]}>Tlf. {kunde.telefon}</ThemedText>
-          </Pressable>
+          <TelefonFelt
+            kundeNavn={kunde.navn}
+            telefon={kundensTelefon(befaring, kunde)}
+            fraOppdraget={kunde.telefon}
+            onEndre={(telefon) => oppdater({ telefon })}
+            redigerbar={lastet}
+            tilbudSendt={tilbudstilstand === 'sendt'}
+          />
           {oppdrag.beskrivelse ? (
             <ThemedText type="small" themeColor="textSecondary">
               {oppdrag.beskrivelse}
