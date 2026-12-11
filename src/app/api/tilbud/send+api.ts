@@ -74,10 +74,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({
       tilbudId,
       modus: tilbudSms.modus,
-      tilTestnummer: tilbudSms.tilTestnummer,
-      mottaker: tilbudSms.tilTestnummer
-        ? `testnummeret som slutter på ${tilbudSms.mottaker.slice(-3)}`
-        : formaterMobilnummer(tilbudSms.mottaker),
+      tilTestnummer: false,
+      mottaker: formaterMobilnummer(tilbudSms.mottaker),
       gyldigTil: utloper.toISOString(),
       lenke,
     });

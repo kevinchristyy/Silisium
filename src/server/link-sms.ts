@@ -7,16 +7,16 @@
  * Innstillingene ligger i miljøvariabler (Codespaces-hemmeligheter), aldri i koden:
  *   LINK_API_TOKEN   Access token fra LINK-portalen (API administration → API access data)
  *   SMS_MODUS        «ekte» sender SMS på ordentlig. Alt annet gir testmodus.
- *   SMS_TESTNUMMER   Nummeret ekte SMS sendes til, for eksempel «4791234567»
  *   SMS_AVSENDER     Valgfritt. Avsendernavnet, standard «Nordbygg AS».
  *
  * Tre moduser:
  *   lokal  Ingen LINK_API_TOKEN. Ingenting sendes. SMS-ene skrives ut i terminalen.
  *   test   LINK tar imot SMS-ene og sjekker dem («test: true»), men sender dem ikke.
- *   ekte   SMS-ene sendes, men alltid til SMS_TESTNUMMER og aldri til kunden.
+ *   ekte   SMS-ene sendes til kundens mobilnummer, det som står på befaringen.
  *
- * Hvorfor aldri til kunden ennå? Appen har ingen innlogging før sprint 3. Uten
- * innlogging kunne hvem som helst med adressen til serveren sendt SMS på vår regning.
+ * Merk: Appen har ingen innlogging før sprint 3. Den som kjenner adressen til
+ * serveren, kan derfor sende SMS fra kontoen. Bruk ekte modus bare når dere tester,
+ * og skru den av (fjern SMS_MODUS) ellers.
  */
 
 import { FIRMANAVN } from '@/data/sms-tekst';
@@ -26,10 +26,8 @@ export type SmsModus = 'lokal' | 'test' | 'ekte';
 
 export type SmsResultat = {
   modus: SmsModus;
-  /** Nummeret SMS-en faktisk gikk til, «47xxxxxxxx» */
+  /** Nummeret SMS-en gikk til, «47xxxxxxxx» */
   mottaker: string;
-  /** true hvis SMS-en ble sendt til testnummeret i stedet for til kunden */
-  tilTestnummer: boolean;
   /** Antall SMS-deler LINK brukte (lange meldinger deles opp) */
   smsAntall: number;
 };
@@ -70,22 +68,14 @@ export async function sendSms(kundensNummer: string, tekst: string): Promise<Sms
   const modus = smsModus();
   const visTekst = process.env.NODE_ENV !== 'production';
 
-  let mottaker = kundensNummer;
-  let tilTestnummer = false;
-  if (modus === 'ekte') {
-    const testnummer = tilSmsNummer(process.env.SMS_TESTNUMMER ?? '');
-    if (!testnummer) {
-      throw new SmsFeil('SMS_MODUS=ekte krever et gyldig SMS_TESTNUMMER, for eksempel 4791234567.');
-    }
-    mottaker = testnummer;
-    tilTestnummer = true;
-  }
+  const mottaker = tilSmsNummer(kundensNummer);
+  if (!mottaker) throw new SmsFeil('Kunden har ikke et gyldig norsk mobilnummer.');
 
   if (modus === 'lokal') {
     if (visTekst) {
       console.log(`\n[SMS lokal – ingenting sendt] til ${formaterMobilnummer(mottaker)}:\n${tekst}\n`);
     }
-    return { modus, mottaker, tilTestnummer, smsAntall: 0 };
+    return { modus, mottaker, smsAntall: 0 };
   }
 
   const avsender = process.env.SMS_AVSENDER ?? FIRMANAVN;
@@ -103,11 +93,11 @@ export async function sendSms(kundensNummer: string, tekst: string): Promise<Sms
   if (modus === 'test' && visTekst) {
     console.log(`\n[SMS testmodus – godtatt av LINK, ikke sendt] til ${formaterMobilnummer(mottaker)}:\n${tekst}\n`);
   } else if (modus === 'ekte') {
-    // Ikke skriv ut teksten: den kan inneholde en ekte kode.
-    console.log(`[SMS] Sendt til testnummeret (${svar.smsCount ?? 1} SMS).`);
+    // Ikke skriv ut teksten eller hele nummeret: det er en ekte kode til en ekte kunde.
+    console.log(`[SMS] Sendt til nummeret som slutter på ${mottaker.slice(-3)} (${svar.smsCount ?? 1} SMS).`);
   }
 
-  return { modus, mottaker, tilTestnummer, smsAntall: svar.smsCount ?? 1 };
+  return { modus, mottaker, smsAntall: svar.smsCount ?? 1 };
 }
 
 type LinkSvar = { statusCode: number; statusMessage?: string; smsCount?: number };
