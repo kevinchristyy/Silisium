@@ -46,8 +46,6 @@ export type Oppdrag = {
   status: OppdragsStatus;
   /** Ekstra info i listen, for eksempel «dag 2» */
   merknad?: string;
-  /** Vises med ★ i listen og på kartet */
-  prioritert?: boolean;
 };
 
 export type Handverker = {
@@ -163,7 +161,6 @@ export const oppdrag: Oppdrag[] = [
     tid: '08:00',
     beskrivelse: 'Befaring av bad som skal pusses opp',
     status: 'planlagt',
-    prioritert: true,
   },
   {
     id: 'o4',
@@ -273,8 +270,6 @@ export type Dagsoversikt = {
   aktive: Oppdrag[];
   /** Antall oppdrag i dag som allerede er avsluttet */
   antallAvsluttet: number;
-  /** Antall aktive oppdrag som er prioritert (★) */
-  antallPrioritert: number;
 };
 
 /** Alt «I dag»-skjermen trenger om dagens oppdrag. */
@@ -283,6 +278,5 @@ export function hentDagsoversikt(oppdragIDag: Oppdrag[] = hentDagensOppdrag()): 
   return {
     aktive,
     antallAvsluttet: oppdragIDag.length - aktive.length,
-    antallPrioritert: aktive.filter((o) => o.prioritert).length,
   };
 }

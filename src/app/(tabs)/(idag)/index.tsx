@@ -15,7 +15,7 @@ import { formaterDato, idag } from '@/utils/dato';
 /**
  * Fanen «I dag» (epic 2: Oversikt over dagen).
  *
- * Viser dagens aktive oppdrag sortert etter klokkeslett, med type og ★ for prioriterte.
+ * Viser dagens aktive oppdrag sortert etter klokkeslett, med type.
  * Oppdrag som er avtalt, avslått eller ferdige vises ikke, slik som i prototypen.
  * Kartet over listen viser de samme oppdragene (epic 3: Oppdrag på kart).
  * Trykk på et oppdrag åpner befaringen (epic 4: Registrering under befaring).
@@ -27,7 +27,7 @@ import { formaterDato, idag } from '@/utils/dato';
 export default function IdagSkjerm() {
   const theme = useTheme();
   const { oppdrag } = useOppdragsliste();
-  const { aktive, antallAvsluttet, antallPrioritert } = hentDagsoversikt(oppdrag.filter((o) => o.dato === idag()));
+  const { aktive, antallAvsluttet } = hentDagsoversikt(oppdrag.filter((o) => o.dato === idag()));
 
   return (
     <Skjerm tittel="I dag" undertittel={formaterDato(idag())}>
@@ -55,7 +55,7 @@ export default function IdagSkjerm() {
       )}
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.oppsummering}>
-        {lagOppsummering(aktive.length, antallAvsluttet, antallPrioritert)}
+        {lagOppsummering(aktive.length, antallAvsluttet)}
       </ThemedText>
     </Skjerm>
   );
@@ -68,16 +68,9 @@ function åpneOppdrag(oppdrag: Oppdrag) {
   else router.push({ pathname: '/befaring/[id]', params: { id: oppdrag.id } });
 }
 
-/**
- * Teksten under listen, for eksempel
- * «4 oppdrag i dag · 1 prioritert (★)» eller «3 oppdrag igjen».
- */
-function lagOppsummering(antallAktive: number, antallAvsluttet: number, antallPrioritert: number) {
-  const deler = [`${antallAktive} oppdrag ${antallAvsluttet > 0 ? 'igjen' : 'i dag'}`];
-  if (antallPrioritert > 0) {
-    deler.push(`${antallPrioritert} prioritert (★)`);
-  }
-  return deler.join(' · ');
+/** Teksten under listen: «4 oppdrag i dag» eller «3 oppdrag igjen». */
+function lagOppsummering(antallAktive: number, antallAvsluttet: number) {
+  return `${antallAktive} oppdrag ${antallAvsluttet > 0 ? 'igjen' : 'i dag'}`;
 }
 
 const styles = StyleSheet.create({

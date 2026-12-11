@@ -55,8 +55,6 @@ const lystTema = {
   action: '#2FA84F',
   /** Kanten rundt de grønne knappene */
   actionBorder: '#1F7A3A',
-  /** «★ Prioritert» på befaringen */
-  warning: '#B26A00',
   /** Kant rundt tekstfelt, for eksempel notatfeltet */
   inputBorder: '#BBBBBB',
   /** Plassholdertekst i tomme felt */
