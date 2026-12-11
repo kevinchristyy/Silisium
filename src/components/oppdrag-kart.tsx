@@ -20,7 +20,7 @@ const STOR_HØYDE = 420;
  * Kart over oppdragene (epic 3: Oppdrag på kart).
  *
  * Hver kunde får en nål i fargen til oppdragstypen og et navneskilt, slik som i prototypen.
- * Prioriterte oppdrag får ★ i navneskiltet. Trykk på en nål spør om håndverkeren vil åpne
+ * Trykk på en nål spør om håndverkeren vil åpne
  * veibeskrivelse i Apple Maps eller Google Maps (bare Google Maps på Android).
  *
  * Personvern: Kartet viser bare kundenes adresser, aldri hvor håndverkeren er.
@@ -59,7 +59,7 @@ export function OppdragKart({ oppdrag }: OppdragKartProps) {
             anchor={{ x: 0.5, y: 1 }}
             onPress={() => spørOmVeibeskrivelse(o, kunde)}
             accessibilityLabel={`${kunde.navn}, ${kunde.adresse}. Trykk for veibeskrivelse`}>
-            <KartNål navn={kunde.navn} farge={OppdragsFarger[o.type].tekst} prioritert={o.prioritert} />
+            <KartNål navn={kunde.navn} farge={OppdragsFarger[o.type].tekst} />
           </Marker>
         ))}
       </MapView>
@@ -124,21 +124,17 @@ function spørOmVeibeskrivelse(oppdrag: Oppdrag, kunde: Kunde) {
 type KartNålProps = {
   navn: string;
   farge: string;
-  prioritert?: boolean;
 };
 
 /**
  * Hvitt navneskilt over en farget nål. Spissen på nålen står nøyaktig på adressen
  * (anchor x 0.5, y 1 på Marker).
  */
-function KartNål({ navn, farge, prioritert }: KartNålProps) {
+function KartNål({ navn, farge }: KartNålProps) {
   return (
     <View style={styles.nål}>
       <View style={styles.skilt}>
-        <ThemedText style={styles.skiltTekst}>
-          {navn}
-          {prioritert ? ' ★' : ''}
-        </ThemedText>
+        <ThemedText style={styles.skiltTekst}>{navn}</ThemedText>
       </View>
       <View style={[styles.nålHode, { backgroundColor: farge }]}>
         <View style={styles.nålPrikk} />

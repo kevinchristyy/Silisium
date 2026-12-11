@@ -18,7 +18,6 @@ type OppdragRadProps = {
 
 /**
  * Én rad i listen over oppdrag: klokkeslett, kunde, adresse og type.
- * Prioriterte oppdrag får ★ etter adressen, slik som i prototypen.
  */
 export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
   const theme = useTheme();
@@ -34,7 +33,6 @@ export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
     kundenavn,
     adresselinje,
     oppdrag.type,
-    oppdrag.prioritert ? 'prioritert' : undefined,
   ]
     .filter(Boolean)
     .join(', ');
@@ -48,7 +46,6 @@ export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
           {adresselinje}
-          {oppdrag.prioritert ? ' ★' : ''}
         </ThemedText>
       </View>
       <TypeEtikett type={oppdrag.type} />

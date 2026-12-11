@@ -117,9 +117,6 @@ export default function BefaringSkjerm() {
           </ThemedText>
           <View style={styles.etiketter}>
             <TypeEtikett type={oppdrag.type} />
-            {oppdrag.prioritert ? (
-              <ThemedText style={[styles.prioritert, { color: theme.warning }]}>★ Prioritert</ThemedText>
-            ) : null}
           </View>
         </View>
 
@@ -240,11 +237,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-  },
-  prioritert: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: 700,
   },
   kort: {
     borderWidth: 1,
