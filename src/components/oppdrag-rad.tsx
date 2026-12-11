@@ -25,7 +25,9 @@ export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
 
   const kundenavn = kunde?.navn ?? 'Ukjent kunde';
   const adresse = kunde?.adresse ?? '';
-  const adresselinje = [adresse, oppdrag.merknad].filter(Boolean).join(' · ');
+  // Venter oppdraget på svar fra kunden, står det i raden (epic 8).
+  const status = oppdrag.status === 'tilbud_sendt' ? 'Tilbud sendt' : undefined;
+  const adresselinje = [adresse, oppdrag.merknad, status].filter(Boolean).join(' · ');
 
   const skjermleser = [
     oppdrag.tid,

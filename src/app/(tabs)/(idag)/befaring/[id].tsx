@@ -13,7 +13,8 @@ import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/th
 import { kundensTelefon } from '@/data/befaringer';
 import { hentKunde, hentOppdrag } from '@/data/oppdrag';
 import { hentTilbudForKunde, type KundeSvar } from '@/data/kundesvar';
-import { hentTilbud, lagreTilbud } from '@/data/tilbud';
+import { hentTilbud } from '@/data/tilbud';
+import { registrerKundesvar } from '@/data/varsler';
 import { useBefaring } from '@/hooks/use-befaring';
 import { useTheme } from '@/hooks/use-theme';
 import { formaterDatoKort, idag } from '@/utils/dato';
@@ -62,7 +63,7 @@ export default function BefaringSkjerm() {
           if (tilbud.status === 'sendt' && tilbud.sms && !tilbud.kundeSvar) {
             const server = await hentTilbudForKunde(tilbud.sms.tilbudId).catch(() => null);
             if (server?.svar && !avbrutt) {
-              await lagreTilbud({ ...tilbud, kundeSvar: server.svar });
+              await registrerKundesvar(tilbud, server.svar);
               setKundeSvar(server.svar.type);
             }
           }
@@ -78,7 +79,9 @@ export default function BefaringSkjerm() {
     if (!id) return;
     // Lagre notatet først, så tilbudet kan bruke det.
     await lagreNå();
-    router.push({ pathname: '/tilbud/[id]', params: { id } });
+    // Når kunden har godtatt, er det avtalen håndverkeren trenger (epic 8).
+    if (kundeSvar === 'godtatt') router.push({ pathname: '/avtale/[id]', params: { id } });
+    else router.push({ pathname: '/tilbud/[id]', params: { id } });
   };
 
   const tilbake = () => {
@@ -192,7 +195,7 @@ export default function BefaringSkjerm() {
               pressed && styles.trykket,
             ]}>
             <ThemedText style={[styles.hovedKnappTekst, { color: theme.onPrimary }]}>
-              {TILBUD_KNAPP[tilbudstilstand]}
+              {kundeSvar === 'godtatt' ? 'Se avtalen' : TILBUD_KNAPP[tilbudstilstand]}
             </ThemedText>
           </Pressable>
           {tilbudstilstand === 'sendt' ? (
