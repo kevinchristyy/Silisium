@@ -127,6 +127,16 @@ export const kunder: Kunde[] = [
     koordinater: { latitude: 59.9226, longitude: 10.7419 },
   },
   {
+    // Ny kunde fra henvendelsen i Meldinger (src/data/meldinger.ts)
+    id: 'k-line-berg',
+    navn: 'Line Berg',
+    telefon: '',
+    adresse: 'Sognsveien 30',
+    postnummer: '0855',
+    poststed: 'Oslo',
+    koordinater: { latitude: 59.9446, longitude: 10.7283 },
+  },
+  {
     id: 'k-dahl',
     navn: 'Dahl',
     telefon: '',

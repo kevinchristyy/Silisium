@@ -10,7 +10,7 @@ import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { antallUleste } from '@/data/meldinger';
+import { antallUleste, useInnboks } from '@/data/innboks';
 import { antallNyeVarsler, useVarsler } from '@/data/varsler';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -20,7 +20,7 @@ import { useTheme } from '@/hooks/use-theme';
  */
 export default function AppTabs() {
   // Uleste meldinger og nye varsler om kundesvar (epic 8)
-  const uleste = antallUleste() + antallNyeVarsler(useVarsler());
+  const uleste = antallUleste(useInnboks()) + antallNyeVarsler(useVarsler());
 
   return (
     <Tabs>

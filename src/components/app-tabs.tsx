@@ -1,7 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { Colors } from '@/constants/theme';
-import { antallUleste } from '@/data/meldinger';
+import { antallUleste, useInnboks } from '@/data/innboks';
 import { antallNyeVarsler, useVarsler } from '@/data/varsler';
 
 const farger = Colors.light;
@@ -17,7 +17,7 @@ const farger = Colors.light;
  */
 export default function AppTabs() {
   // Uleste meldinger og nye varsler om kundesvar (epic 8)
-  const uleste = antallUleste() + antallNyeVarsler(useVarsler());
+  const uleste = antallUleste(useInnboks()) + antallNyeVarsler(useVarsler());
 
   return (
     <NativeTabs

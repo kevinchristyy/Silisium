@@ -12,3 +12,16 @@ Fila er `src/app/(tabs)/kalender.tsx`, og ukevelgeren ligger i `src/components/u
 - **Senere:** oppdragene etter uka som vises, gruppert per dato.
 
 Trykker du på et oppdrag, åpnes befaringen. Er det en avtalt jobb, åpnes avtalen i stedet. Funksjonen `åpneOppdrag` i `src/utils/navigasjon.ts` gjør dette, og den brukes også av «I dag».
+
+## Meldinger
+
+Innboksen er `src/app/(tabs)/meldinger/index.tsx`, og meldingen som åpnes er `src/app/(tabs)/meldinger/[id].tsx`. Meldingene er testdata i `src/data/meldinger.ts`. Det håndverkeren gjør med dem, lagres på telefonen i `src/data/innboks.ts`.
+
+- **Innboksen:** varsler om kundesvar øverst (epic 8), og under dem de fire meldingene fra prototypen. Uleste meldinger har en rød prikk, og merket på fanen viser hvor mange som er uleste. En melding er lest når den åpnes.
+- **Ny henvendelse (Line Berg):** «Book befaring» foreslår første hverdag uten oppdrag, altså en dag med ledig kapasitet i Kalender, kl. 10:00. Den bookede befaringen vises i Kalender og på «I dag» den dagen, og trykk på den åpner henvendelsen. «Send til kollega» sender henvendelsen til Per Hagen. Begge gir en kvittering og kan angres.
+- **Chat med kontoret (Mona) og med kunden (Fenn):** hurtigsvar med ett trykk, for eksempel «Ja, 12:00 passer», eller et eget svar i feltet nederst. Svaret vises som en sendt boble og som siste melding i innboksen.
+- **Påminnelse:** teksten og knappen «Åpne oppdraget», som åpner befaringen hos Fenn.
+
+Svarene i chatten sendes ikke videre i denne versjonen, og det står under feltet. Det krever en server for meldinger, som ikke er laget.
+
+Åpnes en melding rett fra Kalender eller en lenke, ligger innboksen likevel under den (`anchor: 'index'` i `_layout.tsx`), så «← Meldinger» går til innboksen.
