@@ -188,6 +188,14 @@ export async function angreHenvendelse(meldingId: string): Promise<void> {
   endre({ ...innboks, henvendelser });
 }
 
+/** Sletter alt i innboksen: lest, svar og henvendelser. Brukes når testdataene nullstilles. */
+export async function slettInnboks(): Promise<void> {
+  await lastInnboks();
+  innboks = { lest: [], chat: {}, henvendelser: {} };
+  lyttere.forEach((lytter) => lytter());
+  await AsyncStorage.removeItem(NØKKEL);
+}
+
 /** Befaringene som er booket fra henvendelser, som oppdrag i listene. */
 export function bookedeBefaringer(i: Innboks): Oppdrag[] {
   return Object.entries(i.henvendelser).flatMap(([meldingId, svar]) => {

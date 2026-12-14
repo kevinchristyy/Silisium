@@ -135,6 +135,15 @@ export function markerSett(id: string) {
   }
 }
 
+/** Sletter alle varsler, for eksempel når testdataene nullstilles (src/data/testdata.ts). */
+export async function slettAlleVarsler(): Promise<void> {
+  // Vent til lagrede varsler er lest, så de ikke kommer tilbake etterpå.
+  await lastVarsler();
+  varsler = [];
+  lyttere.forEach((lytter) => lytter());
+  await AsyncStorage.removeItem(NØKKEL);
+}
+
 /** Markerer alle varsler som sett, for eksempel når Meldinger åpnes. */
 export function markerAlleSett() {
   if (varsler.some((v) => !v.sett)) {

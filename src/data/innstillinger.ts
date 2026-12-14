@@ -85,3 +85,11 @@ export async function endreInnstillinger(endring: Partial<Innstillinger>): Promi
   lyttere.forEach((lytter) => lytter());
   await AsyncStorage.setItem(NØKKEL, JSON.stringify(innstillinger)).catch(() => {});
 }
+
+/** Setter innstillingene tilbake til standard. Brukes når testdataene nullstilles. */
+export async function tilbakestillInnstillinger(): Promise<void> {
+  await lastInnstillinger();
+  innstillinger = STANDARD;
+  lyttere.forEach((lytter) => lytter());
+  await AsyncStorage.removeItem(NØKKEL);
+}

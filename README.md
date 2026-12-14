@@ -1,56 +1,91 @@
-# Welcome to your Expo app 👋
+# OneDev feltapp – gruppe Silisium
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+En mobilapp for håndverkere i felt, laget i emnet PRO203 Smidig prosjekt ved Høyskolen Kristiania høsten 2026. Casen er «Dagen i felt» fra OneDev Solutions.
 
-## Get started
+**Problemet:** Jobber, henvendelser og avtaler ligger spredt i innbokser, notater og SMS. Mye registreres i etterkant eller aldri, og salg er ferskvare. Får ikke håndverkeren avtalen på plass mens hen er hos kunden, kan jobben gå tapt.
 
-1. Install dependencies
+**Løsningen:** Håndverkeren ser dagens oppdrag i en liste og på kart, registrerer befaringen og sender et tilbud på SMS mens hen står hos kunden. Kunden godtar eller avslår med en kode fra SMS-en, og avtalen havner rett i håndverkerens kalender.
 
-   ```bash
-   npm install
-   ```
+## Gruppen
 
-2. Start the app
+Aleksander Blixrud, Eirik Halden, Fredrik Berg Halvorsen, Kevin Christy, Mathias Hogstad Fossum og Oliver Fehn.
 
-   ```bash
-   npx expo start
-   ```
+## Hva appen gjør
 
-In the output, you'll find options to open the app in a
+Appen følger Figma-prototypen fra sprint 1 og backloggen i Scrumwise.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Del | Hva håndverkeren eller kunden kan gjøre | Mer info |
+|---|---|---|
+| **I dag** (epic 2 og 3) | Se dagens oppdrag sortert etter klokkeslett, med type og status, og se dem på kart | |
+| **Befaring** (epic 4) | Skrive notat, ta bilder og legge inn kundens mobilnummer. Alt lagres automatisk. | |
+| **Tilbud** (epic 5) | Lage tilbud med jobb, fast pris, oppstart og angreskjema | |
+| **SMS** (epic 6) | Sende tilbudet og en firesifret kode til kunden på SMS gjennom LINK Mobility | [docs/sms-oppsett.md](docs/sms-oppsett.md) |
+| **Kundens side** (epic 7) | Kunden åpner lenken i SMS-en og godtar eller avslår med koden | [docs/sms-oppsett.md](docs/sms-oppsett.md) |
+| **Avtale** (epic 8) | Håndverkeren får varsel når kunden har svart, og den avtalte jobben kommer i kalenderen | [docs/avtaler.md](docs/avtaler.md) |
+| **Kalender** | Se ukeplan for mandag–fredag, oppdragene for hver dag, ledig kapasitet og senere oppdrag | [docs/faner.md](docs/faner.md) |
+| **Meldinger** | Booke befaring fra en ny henvendelse eller sende den til en kollega, chatte med kontoret og kunden, og se påminnelser | [docs/faner.md](docs/faner.md) |
+| **Meg** | Se tallene for uka (befaringer, sendte og godtatte tilbud), og velge påminnelse, bransje og språk | [docs/faner.md](docs/faner.md) |
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Kjøre appen
 
-## Get a fresh project
-
-When you're ready, run:
+Du trenger Node.js og appen **Expo Go** på telefonen. Gruppen kjører prosjektet i GitHub Codespaces.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start --tunnel
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- **Telefon:** skann QR-koden i terminalen med kameraet (iPhone) eller med Expo Go (Android).
+- **Nettleser:** trykk `w` i terminalen. Kartet vises bare i appen på telefonen. I nettleseren vises adressene som en liste.
+- **Kundens side:** lenken i SMS-en (`/svar/<id>`) går til den samme serveren, så Expo må kjøre når kunden svarer.
 
-### Other setup steps
+Uten innstillinger kjører SMS i *lokal* modus. Da sendes ingenting, og SMS-ene med koden skrives ut i terminalen. Slik slår du på testmodus og ekte SMS: se [docs/sms-oppsett.md](docs/sms-oppsett.md).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Teste appen
 
-## Learn more
+- **Testdata:** kunder, oppdrag og meldinger er oppdiktet og ligger i `src/data/`. Datoene regnes ut fra dagens dato, så «I dag» har alltid oppdrag.
+- **Mobilnummer:** kundene i testdataene har ikke telefonnummer. Legg inn ditt eget nummer på befaringen med «Legg til» før du sender tilbudet.
+- **Teste på nytt:** nederst på **Meg** ligger «Nullstill testdata». Knappen sletter alt appen har lagret på telefonen, så for eksempel Hansen er tilbake på «I dag». Den vises bare under utvikling.
+- **Kontroll før en pull request:** `npx tsc --noEmit` og `npx expo lint`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Slik er koden bygd opp
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Mappe | Innhold |
+|---|---|
+| `src/app/(tabs)/` | Skjermene bak fanene. `(idag)` og `meldinger` har egne stacker med undersider. |
+| `src/app/svar/` | Kundens side fra lenken i SMS-en |
+| `src/app/api/` | Serveren (Expo Router API-ruter): sende tilbud, kundens svar og ny kode |
+| `src/server/` | Kode som bare kjører på serveren: koder, lagring og LINK Mobility |
+| `src/data/` | Testdata og lagring på telefonen (AsyncStorage) |
+| `src/components/`, `src/hooks/`, `src/utils/` | Felles komponenter, hooks og hjelpefunksjoner |
+| `docs/` | Dokumentasjon per del av appen |
 
-## Join the community
+Teknologi: Expo SDK 58, React Native, TypeScript og Expo Router. Kartet bruker react-native-maps, og SMS går gjennom LINK Mobility sitt REST-API.
 
-Join our community of developers creating universal apps.
+## Arbeidsmåte
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Hver funksjon lages på en egen gren og legges inn som en pull request.
+- `main` er beskyttet: en pull request må godkjennes av et annet gruppemedlem før den merges.
+- Arbeidet planlegges og følges opp i Scrumwise, med sprinter på én uke.
+
+## Hva som ikke er laget ennå
+
+- **Innlogging og roller.** Appen viser alltid håndverkeren Ola Nordli i Nordbygg AS.
+- **Database.** Serveren lagrer sendte tilbud og koder i mappen `.data/`, og alt annet lagres på telefonen.
+- **Meldinger til kontoret og kunden.** Svarene i chatten lagres bare på telefonen.
+- **Påminnelser.** Valget lagres, men selve varselet på telefonen er ikke laget.
+- **Språk.** Bare norsk er oversatt.
+
+## Personvern
+
+- Alle kunder og numre i repoet er oppdiktet. Repoet er offentlig, så ikke legg inn ekte kundedata.
+- Koden fra SMS-en lagres bare som hash med salt, og den sendes aldri tilbake til appen.
+- Nøkkelen til LINK Mobility ligger bare på serveren, som en hemmelighet i Codespaces.
+
+## Bruk av KI
+
+Mye av koden, testene og dokumentasjonen er laget med hjelp av Claude (KI fra Anthropic), ut fra gruppens backlog og Figma-prototype. Endringene er testet og godkjent i pull requests før de ble merget. Bruken av KI skal oppgis i gruppens rapporter.
+
+## Lisens
+
+Prosjektet er laget fra Expo-malen, som har MIT-lisens (se `LICENSE`).

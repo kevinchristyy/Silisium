@@ -39,3 +39,9 @@ Fila er `src/app/(tabs)/meg.tsx`.
 - **Om appen:** versjonen fra `app.json`, og at kunder, oppdrag og meldinger er testdata.
 
 Innlogging finnes ikke i appen ennå, så Meg har ingen «Logg ut»-knapp.
+
+## Teste på nytt
+
+Når kunden har svart, er oppdraget borte fra «I dag». For å teste det samme oppdraget igjen har **Meg** knappen **Nullstill testdata (bare under testing)** nederst. Den sletter det som er lagret på telefonen: befaringer (notat, bilder og telefonnummer), tilbud, varsler, innboksen (lest, svar og bookede befaringer) og innstillingene. Appen spør først. Etterpå er alt som i starten.
+
+Knappen vises bare under utvikling (`__DEV__`), ikke i en ferdig app. Koden ligger i `src/data/testdata.ts`. Svarene som ligger på serveren slettes ikke, men et nytt tilbud får alltid en ny id, så gamle svar blandes ikke inn.

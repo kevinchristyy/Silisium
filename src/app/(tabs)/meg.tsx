@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Skjerm } from '@/components/skjerm';
@@ -14,8 +15,10 @@ import {
 } from '@/data/innstillinger';
 import { innloggetHandverker } from '@/data/oppdrag';
 import { ukestatistikk } from '@/data/statistikk';
+import { nullstillTestdata } from '@/data/testdata';
 import { useOppdragsliste } from '@/hooks/use-oppdrag';
 import { useTheme } from '@/hooks/use-theme';
+import { bekreft } from '@/utils/bekreft';
 import { idag } from '@/utils/dato';
 
 /**
@@ -24,11 +27,14 @@ import { idag } from '@/utils/dato';
  * Profil, tallene for denne uka og innstillinger, slik som i prototypen.
  * Tallene regnes ut fra oppdragene og tilbudene på telefonen (src/data/statistikk.ts),
  * og innstillingene lagres på telefonen (src/data/innstillinger.ts).
+ *
+ * Under utvikling er det en knapp nederst som nullstiller testdataene, så oppdragene
+ * kan testes på nytt (src/data/testdata.ts).
  */
 export default function MegSkjerm() {
   const theme = useTheme();
   const { navn, initialer, firma } = innloggetHandverker;
-  const { oppdrag, tilbud } = useOppdragsliste();
+  const { oppdrag, tilbud, lesPåNytt } = useOppdragsliste();
   const innstillinger = useInnstillinger();
   const tall = ukestatistikk(oppdrag, tilbud, idag());
   const versjon = Constants.expoConfig?.version ?? '1.0.0';
@@ -123,7 +129,68 @@ export default function MegSkjerm() {
           </ThemedText>
         </View>
       </View>
+
+      {__DEV__ ? <NullstillKnapp onNullstilt={lesPåNytt} /> : null}
     </Skjerm>
+  );
+}
+
+type NullstillStatus = 'klar' | 'jobber' | 'ferdig' | 'feil';
+
+/**
+ * «Nullstill testdata»: sletter det som er lagret på telefonen, så for eksempel
+ * Hansen er tilbake på «I dag» etter at kunden har svart. Vises bare under utvikling.
+ */
+function NullstillKnapp({ onNullstilt }: { onNullstilt: () => void }) {
+  const theme = useTheme();
+  const [status, setStatus] = useState<NullstillStatus>('klar');
+
+  // Bekreftelsen forsvinner av seg selv etter noen sekunder.
+  useEffect(() => {
+    if (status !== 'ferdig') return;
+    const tidtaker = setTimeout(() => setStatus('klar'), 5000);
+    return () => clearTimeout(tidtaker);
+  }, [status]);
+
+  const trykk = async () => {
+    const svar = await bekreft(
+      'Nullstille testdataene?',
+      'Befaringer, telefonnumre, bilder, tilbud, varsler, meldinger og innstillinger slettes fra ' +
+        'telefonen, og alt blir som i starten. Dette vises bare under utvikling.',
+      'Nullstill',
+    );
+    if (!svar) return;
+    setStatus('jobber');
+    try {
+      await nullstillTestdata();
+      setStatus('ferdig');
+    } catch {
+      setStatus('feil');
+    }
+    onNullstilt();
+  };
+
+  return (
+    <View style={styles.nullstill}>
+      <Pressable
+        onPress={trykk}
+        disabled={status === 'jobber'}
+        accessibilityRole="button"
+        hitSlop={8}
+        style={({ pressed }) => pressed && styles.trykket}>
+        <ThemedText type="small" style={{ color: theme.danger }}>
+          {status === 'jobber' ? 'Nullstiller …' : 'Nullstill testdata (bare under testing)'}
+        </ThemedText>
+      </Pressable>
+      {status === 'ferdig' || status === 'feil' ? (
+        <ThemedText
+          type="small"
+          aria-live="polite"
+          style={{ color: status === 'ferdig' ? theme.success : theme.danger }}>
+          {status === 'ferdig' ? '✓ Testdataene er nullstilt' : 'Kunne ikke nullstille. Prøv igjen.'}
+        </ThemedText>
+      ) : null}
+    </View>
   );
 }
 
@@ -265,6 +332,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
+  },
+  nullstill: {
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginTop: Spacing.two,
   },
   trykket: {
     opacity: 0.7,

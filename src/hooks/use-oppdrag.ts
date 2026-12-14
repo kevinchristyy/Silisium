@@ -14,6 +14,11 @@ export type Oppdragsliste = {
   tilbud: Tilbud[];
 };
 
+type MedLesPåNytt = Oppdragsliste & {
+  /** Leser tilbudene på nytt, for eksempel etter «Nullstill testdata» */
+  lesPåNytt: () => void;
+};
+
 /**
  * Alle oppdrag med status fra tilbudene, pluss de avtalte jobbene (epic 8) og
  * befaringene som er booket fra henvendelser i Meldinger.
@@ -21,7 +26,7 @@ export type Oppdragsliste = {
  * Leser tilbudene på nytt hver gang skjermen vises, og når et nytt kundesvar kommer.
  * Før tilbudene er lest, brukes oppdragene slik de står i testdataene.
  */
-export function useOppdragsliste(): Oppdragsliste {
+export function useOppdragsliste(): MedLesPåNytt {
   const [data, setData] = useState<Oppdragsliste>({
     oppdrag: alleOppdrag,
     avtaler: [],
@@ -46,5 +51,9 @@ export function useOppdragsliste(): Oppdragsliste {
   useFocusEffect(les);
   useEffect(() => les(), [antallVarsler, les]);
 
-  return { ...data, oppdrag: [...data.oppdrag, ...bookedeBefaringer(innboks)] };
+  const lesPåNytt = useCallback(() => {
+    les();
+  }, [les]);
+
+  return { ...data, oppdrag: [...data.oppdrag, ...bookedeBefaringer(innboks)], lesPåNytt };
 }
