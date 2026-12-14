@@ -25,3 +25,17 @@ Innboksen er `src/app/(tabs)/meldinger/index.tsx`, og meldingen som åpnes er `s
 Svarene i chatten sendes ikke videre i denne versjonen, og det står under feltet. Det krever en server for meldinger, som ikke er laget.
 
 Åpnes en melding rett fra Kalender eller en lenke, ligger innboksen likevel under den (`anchor: 'index'` i `_layout.tsx`), så «← Meldinger» går til innboksen.
+
+## Meg
+
+Fila er `src/app/(tabs)/meg.tsx`.
+
+- **Profil:** navn, yrke og firma. Yrket følger bransjen som er valgt under innstillingene.
+- **Denne uka:** antall befaringer i kalenderen denne uka (også de som er booket fra en henvendelse), antall tilbud sendt denne uka og antall tilbud kunden har godtatt denne uka. Tallene regnes ut i `src/data/statistikk.ts` fra oppdragene og tilbudene på telefonen, så de går opp når kunden svarer.
+- **Innstillinger** (`src/data/innstillinger.ts`), som lagres på telefonen:
+  - **Påminnelse før neste oppdrag**, 30 minutter før. Valget lagres, men selve varselet på telefonen er ikke laget ennå. Det krever pakken expo-notifications.
+  - **Bransje:** tømrer, elektriker, rørlegger, maler eller renhold. Casen sier at appen skal kunne tilpasses andre bransjer enn bygg, for eksempel renhold.
+  - **Språk:** norsk, engelsk eller polsk. Bare norsk er oversatt. Velger du et annet språk, står det at det kommer i en senere versjon.
+- **Om appen:** versjonen fra `app.json`, og at kunder, oppdrag og meldinger er testdata.
+
+Innlogging finnes ikke i appen ennå, så Meg har ingen «Logg ut»-knapp.

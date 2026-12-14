@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type SkjermProps = {
@@ -51,32 +51,6 @@ export function Skjerm({ tittel, undertittel, ingress, children }: SkjermProps) 
   );
 }
 
-type PlassholderProps = {
-  tittel: string;
-  tekst: string;
-};
-
-/**
- * Grå boks med stiplet kant som viser hva som skal komme på en skjerm.
- * Fjernes når featuren er bygget.
- */
-export function Plassholder({ tittel, tekst }: PlassholderProps) {
-  const theme = useTheme();
-
-  return (
-    <View
-      style={[
-        styles.plassholder,
-        { backgroundColor: theme.backgroundRow, borderColor: theme.border },
-      ]}>
-      <ThemedText type="smallBold">{tittel}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {tekst}
-      </ThemedText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -100,12 +74,5 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 38,
     fontWeight: 700,
-  },
-  plassholder: {
-    borderRadius: Radius.card,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    padding: Spacing.three,
-    gap: Spacing.one,
   },
 });

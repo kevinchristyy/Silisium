@@ -4,7 +4,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { type Avtale, hentAlleTilbud, oppdragMedAvtaler } from '@/data/avtaler';
 import { bookedeBefaringer, useInnboks } from '@/data/innboks';
 import { oppdrag as alleOppdrag, type Oppdrag } from '@/data/oppdrag';
+import type { Tilbud } from '@/data/tilbud';
 import { useVarsler } from '@/data/varsler';
+
+export type Oppdragsliste = {
+  oppdrag: Oppdrag[];
+  avtaler: Avtale[];
+  /** Alle tilbud som er påbegynt eller sendt, for eksempel til tallene på Meg */
+  tilbud: Tilbud[];
+};
 
 /**
  * Alle oppdrag med status fra tilbudene, pluss de avtalte jobbene (epic 8) og
@@ -13,10 +21,11 @@ import { useVarsler } from '@/data/varsler';
  * Leser tilbudene på nytt hver gang skjermen vises, og når et nytt kundesvar kommer.
  * Før tilbudene er lest, brukes oppdragene slik de står i testdataene.
  */
-export function useOppdragsliste(): { oppdrag: Oppdrag[]; avtaler: Avtale[] } {
-  const [data, setData] = useState<{ oppdrag: Oppdrag[]; avtaler: Avtale[] }>({
+export function useOppdragsliste(): Oppdragsliste {
+  const [data, setData] = useState<Oppdragsliste>({
     oppdrag: alleOppdrag,
     avtaler: [],
+    tilbud: [],
   });
   const antallVarsler = useVarsler().length;
   const innboks = useInnboks();
@@ -25,7 +34,7 @@ export function useOppdragsliste(): { oppdrag: Oppdrag[]; avtaler: Avtale[] } {
     let avbrutt = false;
     hentAlleTilbud()
       .then((tilbud) => {
-        if (!avbrutt) setData(oppdragMedAvtaler(tilbud));
+        if (!avbrutt) setData({ ...oppdragMedAvtaler(tilbud), tilbud });
       })
       .catch(() => {});
     return () => {
@@ -37,5 +46,5 @@ export function useOppdragsliste(): { oppdrag: Oppdrag[]; avtaler: Avtale[] } {
   useFocusEffect(les);
   useEffect(() => les(), [antallVarsler, les]);
 
-  return { oppdrag: [...data.oppdrag, ...bookedeBefaringer(innboks)], avtaler: data.avtaler };
+  return { ...data, oppdrag: [...data.oppdrag, ...bookedeBefaringer(innboks)] };
 }
