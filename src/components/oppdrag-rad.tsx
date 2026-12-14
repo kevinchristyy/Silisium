@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { TypeEtikett } from '@/components/type-etikett';
 import { Radius, Spacing } from '@/constants/theme';
-import type { Kunde, Oppdrag } from '@/data/oppdrag';
+import type { Kunde, Oppdrag, OppdragsStatus } from '@/data/oppdrag';
 import { useTheme } from '@/hooks/use-theme';
 
 type OppdragRadProps = {
@@ -16,6 +16,15 @@ type OppdragRadProps = {
   onPress?: () => void;
 };
 
+/** Teksten etter adressen. Planlagte oppdrag har ingen statustekst. */
+const STATUSTEKST: Record<OppdragsStatus, string | undefined> = {
+  planlagt: undefined,
+  tilbud_sendt: 'Tilbud sendt',
+  tilbud_godtatt: '✓ Tilbud godtatt',
+  tilbud_avslått: 'Tilbud avslått',
+  ferdig: 'Ferdig',
+};
+
 /**
  * Én rad i listen over oppdrag: klokkeslett, kunde, adresse og type.
  */
@@ -24,8 +33,9 @@ export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
 
   const kundenavn = kunde?.navn ?? 'Ukjent kunde';
   const adresse = kunde?.adresse ?? '';
-  // Venter oppdraget på svar fra kunden, står det i raden (epic 8).
-  const status = oppdrag.status === 'tilbud_sendt' ? 'Tilbud sendt' : undefined;
+  // Statusen står i raden (epic 8). «I dag» viser bare oppdrag som er planlagt eller
+  // venter på svar, mens Kalender også viser oppdrag kunden har svart på.
+  const status = STATUSTEKST[oppdrag.status];
   const adresselinje = [adresse, oppdrag.merknad, status].filter(Boolean).join(' · ');
 
   const skjermleser = [
@@ -44,7 +54,7 @@ export function OppdragRad({ oppdrag, kunde, onPress }: OppdragRadProps) {
         <ThemedText style={styles.navn} numberOfLines={1}>
           {kundenavn}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
           {adresselinje}
         </ThemedText>
       </View>

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { OppdragKart } from '@/components/oppdrag-kart';
@@ -6,11 +5,11 @@ import { OppdragRad } from '@/components/oppdrag-rad';
 import { Skjerm } from '@/components/skjerm';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { avtaleIdFraOppdrag } from '@/data/avtaler';
-import { hentDagsoversikt, hentKunde, type Oppdrag } from '@/data/oppdrag';
+import { hentDagsoversikt, hentKunde } from '@/data/oppdrag';
 import { useOppdragsliste } from '@/hooks/use-oppdrag';
 import { useTheme } from '@/hooks/use-theme';
 import { formaterDato, idag } from '@/utils/dato';
+import { åpneOppdrag } from '@/utils/navigasjon';
 
 /**
  * Fanen «I dag» (epic 2: Oversikt over dagen).
@@ -59,13 +58,6 @@ export default function IdagSkjerm() {
       </ThemedText>
     </Skjerm>
   );
-}
-
-/** Befaringen, eller avtalen hvis oppdraget er en avtalt jobb (epic 8). */
-function åpneOppdrag(oppdrag: Oppdrag) {
-  const avtaleId = avtaleIdFraOppdrag(oppdrag.id);
-  if (avtaleId) router.push({ pathname: '/avtale/[id]', params: { id: avtaleId } });
-  else router.push({ pathname: '/befaring/[id]', params: { id: oppdrag.id } });
 }
 
 /** Teksten under listen: «4 oppdrag i dag» eller «3 oppdrag igjen». */
