@@ -23,7 +23,7 @@ Appen følger Figma-prototypen fra sprint 1 og backloggen i Scrumwise.
 | **Kundens side** (epic 7) | Kunden åpner lenken i SMS-en og godtar eller avslår med koden | [docs/sms-oppsett.md](docs/sms-oppsett.md) |
 | **Avtale** (epic 8) | Håndverkeren får varsel når kunden har svart, og den avtalte jobben kommer i kalenderen | [docs/avtaler.md](docs/avtaler.md) |
 | **Kalender** | Se ukeplan for mandag–fredag, oppdragene for hver dag, ledig kapasitet og senere oppdrag | [docs/faner.md](docs/faner.md) |
-| **Meldinger** | Booke befaring fra en ny henvendelse eller sende den til en kollega, chatte med kontoret og kunden, og se påminnelser | [docs/faner.md](docs/faner.md) |
+| **Meldinger** | Chatte med kontoret, og ha e-post med kundene samlet per kunde (svar, ny samtale, tilbud og kundens svar i samme tråd). Booke befaring fra en ny henvendelse eller sende den til en kollega | [docs/faner.md](docs/faner.md) |
 | **Meg** | Se tallene for uka (befaringer, sendte og godtatte tilbud), og velge påminnelse, bransje og språk | [docs/faner.md](docs/faner.md) |
 
 ## Kjøre appen
@@ -72,7 +72,7 @@ Teknologi: Expo SDK 58, React Native, TypeScript og Expo Router. Kartet bruker r
 
 - **Innlogging og roller.** Appen viser alltid håndverkeren Ola Nordli i Nordbygg AS.
 - **Database.** Serveren lagrer sendte tilbud og koder i mappen `.data/`, og alt annet lagres på telefonen.
-- **Meldinger til kontoret og kunden.** Svarene i chatten lagres bare på telefonen.
+- **Ekte e-post og chat.** E-postene til kundene og svarene til kontoret lagres bare på telefonen.
 - **Påminnelser.** Valget lagres, men selve varselet på telefonen er ikke laget.
 - **Språk.** Bare norsk er oversatt.
 

@@ -15,16 +15,33 @@ Trykker du på et oppdrag, åpnes befaringen. Er det en avtalt jobb, åpnes avta
 
 ## Meldinger
 
-Innboksen er `src/app/(tabs)/meldinger/index.tsx`, og meldingen som åpnes er `src/app/(tabs)/meldinger/[id].tsx`. Meldingene er testdata i `src/data/meldinger.ts`. Det håndverkeren gjør med dem, lagres på telefonen i `src/data/innboks.ts`.
+Meldinger er delt i tre: **varsler**, **chat med kontoret** og **e-post med kundene**. Kontoret chatter man med, mens kunder får e-post, slik det fungerer i en ekte bedrift.
 
-- **Innboksen:** varsler om kundesvar øverst (epic 8), og under dem de fire meldingene fra prototypen. Uleste meldinger har en rød prikk, og merket på fanen viser hvor mange som er uleste. En melding er lest når den åpnes.
-- **Ny henvendelse (Line Berg):** «Book befaring» foreslår første hverdag uten oppdrag, altså en dag med ledig kapasitet i Kalender, kl. 10:00. Den bookede befaringen vises i Kalender og på «I dag» den dagen, og trykk på den åpner henvendelsen. «Send til kollega» sender henvendelsen til Per Hagen. Begge gir en kvittering og kan angres.
-- **Chat med kontoret (Mona) og med kunden (Fenn):** hurtigsvar med ett trykk, for eksempel «Ja, 12:00 passer», eller et eget svar i feltet nederst. Svaret vises som en sendt boble og som siste melding i innboksen.
-- **Påminnelse:** teksten og knappen «Åpne oppdraget», som åpner befaringen hos Fenn.
+| Skjerm | Fil |
+|---|---|
+| Oversikten | `src/app/(tabs)/meldinger/index.tsx` |
+| Chat med kontoret | `src/app/(tabs)/meldinger/chat/[id].tsx` |
+| Kundesiden | `src/app/(tabs)/meldinger/kunde/[id].tsx` |
+| En e-postsamtale | `src/app/(tabs)/meldinger/samtale/[id].tsx` |
+| Ny e-post | `src/app/(tabs)/meldinger/ny/[id].tsx` |
 
-Svarene i chatten sendes ikke videre i denne versjonen, og det står under feltet. Det krever en server for meldinger, som ikke er laget.
+Testdataene ligger i `src/data/meldinger.ts` (kontoret og påminnelser) og `src/data/samtaler.ts` (e-post med kundene). Det håndverkeren gjør, lagres på telefonen i `src/data/innboks.ts`.
 
-Åpnes en melding rett fra Kalender eller en lenke, ligger innboksen likevel under den (`anchor: 'index'` i `_layout.tsx`), så «← Meldinger» går til innboksen.
+- **Oversikten:**
+  - *Varsler:* kundesvar på tilbud (epic 8) og påminnelser. Trykk på en påminnelse åpner oppdraget.
+  - *Kontoret · chat:* Mona (kundekoordinator) og Sindre (prosjektleder).
+  - *Kunder · e-post:* én rad per kunde, med nyeste aktivitet først.
+  - Uleste har rød prikk og telles i merket på fanen. En chat eller samtale er lest når den åpnes.
+- **Chat med kontoret:** hurtigsvar med ett trykk, for eksempel «Ja, 12:00 passer», eller et eget svar. Gjelder chatten et oppdrag, kan det åpnes derfra.
+- **Kundesiden:** e-post, adresse og mobil, knappen **Ny samtale**, alle samtalene med kunden og kundens oppdrag. Den åpnes fra oversikten og fra knappen **«E-post med …»** på befaringen.
+- **En samtale:** e-postene i rekkefølge med avsender og tid, og **Svar** nederst. Svaret havner i samme tråd.
+- **Ny e-post:** *Til* er fylt ut med kundens e-post. Emne og melding må fylles ut. Når den sendes, åpnes den nye samtalen.
+- **Tilbud som samtale:** et tilbud som er sendt på SMS, blir tråden «Tilbud: …» hos kunden. Kundens svar fra nettsiden kommer i samme tråd. Merkelappene *SMS* og *Nettside* viser hvor meldingen kom fra.
+- **Ny henvendelse (Line Berg):** en e-post med **Book befaring** på første hverdag uten oppdrag (ledig kapasitet) kl. 10:00, og **Send til kollega** (Per Hagen). Begge kan angres. Den bookede befaringen vises i Kalender og på «I dag», og trykk på den åpner e-posten.
+
+E-postene og svarene i chatten sendes ikke videre i denne versjonen, og det står under feltene. Det krever en server for e-post og meldinger, som ikke er laget. E-postadressene i testdataene bruker `example.com`, som er reservert til eksempler.
+
+Tilbakeknappen øverst går dit den sier («← Meldinger» eller «← Kari»), også når siden er åpnet fra en annen fane.
 
 ## Meg
 
