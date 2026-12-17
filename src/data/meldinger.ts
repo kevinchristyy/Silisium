@@ -1,70 +1,83 @@
 /**
- * Testdata for fanen Meldinger. Alt er oppdiktet og følger Figma-prototypen.
- * Ikke legg inn ekte kundedata her. Repoet er offentlig.
+ * Testdata for fanen Meldinger: chat med de som sitter på kontoret, og påminnelser.
+ * E-post med kundene ligger i src/data/samtaler.ts.
+ *
+ * Alt er oppdiktet. Ikke legg inn ekte data her, for repoet er offentlig.
+ * Det håndverkeren gjør (lest, svar), lagres på telefonen. Se src/data/innboks.ts.
  */
 
-export type MeldingsType = 'henvendelse' | 'kontoret' | 'påminnelse' | 'kunde';
-
-export type Melding = {
+/** En chat med én person på kontoret */
+export type Kontorchat = {
   id: string;
-  type: MeldingsType;
-  /** Overskriften i innboksen */
-  tittel: string;
-  /** Første linje av meldingen */
-  tekst: string;
+  navn: string;
+  /** For eksempel «Kundekoordinator» */
+  rolle: string;
   /** Bokstavene i den runde avataren */
   initialer: string;
   /** Fargen på avataren */
   farge: string;
-  /** Når meldingen kom, slik den vises i innboksen */
+  /** Den siste meldingen fra kontoret */
+  tekst: string;
+  /** Når meldingen kom, slik den vises */
   tid: string;
+  /** true hvis meldingen er ulest før håndverkeren åpner chatten */
   ulest: boolean;
+  /** Ferdige svar. Ett trykk sender svaret, så det går med én hånd. */
+  hurtigsvar: string[];
+  /** Oppdraget chatten gjelder. Da får chatten knappen «Åpne oppdraget». */
+  oppdragId?: string;
 };
 
-export const meldinger: Melding[] = [
+/** En påminnelse om et oppdrag. Trykk åpner oppdraget. */
+export type Påminnelse = {
+  id: string;
+  tekst: string;
+  tid: string;
+  oppdragId: string;
+};
+
+/** Kollegaen en henvendelse kan sendes videre til */
+export const KOLLEGA = 'Per Hagen';
+
+/** Klokkeslettet en befaring fra en henvendelse bookes på */
+export const BEFARING_KLOKKESLETT = '10:00';
+
+export const kontoret: Kontorchat[] = [
   {
-    id: 'm1',
-    type: 'henvendelse',
-    tittel: 'Ny henvendelse – Line Berg',
-    tekst: 'Bad i Sognsveien 30. Kan dere komme på befaring denne uka?',
-    initialer: 'LB',
-    farge: '#A32D2D',
-    tid: '07:52',
-    ulest: true,
-  },
-  {
-    id: 'm2',
-    type: 'kontoret',
-    tittel: 'Kontoret · Mona',
-    tekst: 'Kari spør om dere kan komme 12:00 i stedet for 11:30. Passer det?',
-    initialer: 'NB',
+    id: 'mona',
+    navn: 'Mona',
+    rolle: 'Kundekoordinator',
+    initialer: 'MO',
     farge: '#2B2D5C',
+    tekst: 'Kari spør om dere kan komme 12:00 i stedet for 11:30. Passer det?',
     tid: '09:05',
     ulest: true,
+    hurtigsvar: ['Ja, 12:00 passer', 'På vei', 'Ring meg'],
+    oppdragId: 'o4',
   },
   {
-    id: 'm3',
-    type: 'påminnelse',
-    tittel: 'Påminnelse',
-    tekst: 'Fenn kl. 14:00 – husk membran og fliser.',
-    initialer: '!',
-    farge: '#8A5A00',
-    tid: '06:30',
+    id: 'sindre',
+    navn: 'Sindre',
+    rolle: 'Prosjektleder',
+    initialer: 'SI',
+    farge: '#0F6E56',
+    tekst: 'Husk å føre timene for denne uka innen fredag.',
+    tid: '08:15',
     ulest: false,
-  },
-  {
-    id: 'm4',
-    type: 'kunde',
-    tittel: 'Fenn',
-    tekst: 'Takk for i går! Vi sees i dag kl. 14.',
-    initialer: 'F',
-    farge: '#9A9AA0',
-    tid: 'I går',
-    ulest: false,
+    hurtigsvar: ['Skal bli', 'Gjør det i kveld'],
   },
 ];
 
-/** Antall uleste meldinger. Vises som rødt merke på fanen Meldinger. */
-export function antallUleste(): number {
-  return meldinger.filter((m) => m.ulest).length;
+export const påminnelser: Påminnelse[] = [
+  {
+    id: 'p1',
+    tekst: 'Fenn kl. 14:00 – husk membran og fliser.',
+    tid: '06:30',
+    oppdragId: 'o6',
+  },
+];
+
+/** Finner chatten med en gitt id. */
+export function hentKontorchat(id: string): Kontorchat | undefined {
+  return kontoret.find((c) => c.id === id);
 }

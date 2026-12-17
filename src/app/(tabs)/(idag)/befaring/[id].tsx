@@ -28,6 +28,8 @@ import { googleMapsVeibeskrivelse } from '@/utils/kart';
  * mobilnummer (se src/components/telefon-felt.tsx). Alt lagres automatisk
  * på telefonen (se src/hooks/use-befaring.ts).
  *
+ * «E-post med …» åpner kundesiden i Meldinger med alle samtalene med kunden.
+ *
  * Knappen «Lag tilbud» åpner tilbudet (epic 5: Tilbudshåndtering).
  */
 
@@ -153,6 +155,18 @@ export default function BefaringSkjerm() {
             pressed && styles.trykket,
           ]}>
           <ThemedText style={styles.sekundærKnappTekst}>Åpne i Google Maps</ThemedText>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push({ pathname: '/meldinger/kunde/[id]', params: { id: kunde.id } })}
+          accessibilityRole="button"
+          accessibilityLabel={`E-post med ${kunde.navn}`}
+          style={({ pressed }) => [
+            styles.sekundærKnapp,
+            { borderColor: theme.placeholder, backgroundColor: theme.background },
+            pressed && styles.trykket,
+          ]}>
+          <ThemedText style={styles.sekundærKnappTekst}>E-post med {kunde.navn}</ThemedText>
         </Pressable>
 
         <View style={styles.seksjon}>

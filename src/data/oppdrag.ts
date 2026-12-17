@@ -33,6 +33,8 @@ export type Kunde = {
    * inn nummeret på befaringen.
    */
   telefon: string;
+  /** Kundens e-post. I testdataene brukes example.com, som er reservert til eksempler. */
+  epost: string;
   adresse: string;
   postnummer: string;
   poststed: string;
@@ -76,6 +78,7 @@ export const kunder: Kunde[] = [
     id: 'k-hansen',
     navn: 'Hansen',
     telefon: '',
+    epost: 'hansen@example.com',
     adresse: 'Storgata 12',
     postnummer: '0155',
     poststed: 'Oslo',
@@ -85,6 +88,7 @@ export const kunder: Kunde[] = [
     id: 'k-kari',
     navn: 'Kari',
     telefon: '',
+    epost: 'kari@example.com',
     adresse: 'Granveien 9A',
     postnummer: '0371',
     poststed: 'Oslo',
@@ -94,6 +98,7 @@ export const kunder: Kunde[] = [
     id: 'k-nilsen',
     navn: 'Nilsen',
     telefon: '',
+    epost: 'nilsen@example.com',
     adresse: 'Kirkeveien 45',
     postnummer: '0368',
     poststed: 'Oslo',
@@ -103,6 +108,7 @@ export const kunder: Kunde[] = [
     id: 'k-fenn',
     navn: 'Fenn',
     telefon: '',
+    epost: 'fenn@example.com',
     adresse: 'Hegersgate 5',
     postnummer: '0356',
     poststed: 'Oslo',
@@ -112,6 +118,7 @@ export const kunder: Kunde[] = [
     id: 'k-berg',
     navn: 'Berg',
     telefon: '',
+    epost: 'berg@example.com',
     adresse: 'Thereses gate 8',
     postnummer: '0358',
     poststed: 'Oslo',
@@ -121,15 +128,28 @@ export const kunder: Kunde[] = [
     id: 'k-lie',
     navn: 'Lie',
     telefon: '',
+    epost: 'lie@example.com',
     adresse: 'Ullevålsveien 40',
     postnummer: '0171',
     poststed: 'Oslo',
     koordinater: { latitude: 59.9226, longitude: 10.7419 },
   },
   {
+    // Ny kunde fra henvendelsen i Meldinger (src/data/meldinger.ts)
+    id: 'k-line-berg',
+    navn: 'Line Berg',
+    telefon: '',
+    epost: 'line.berg@example.com',
+    adresse: 'Sognsveien 30',
+    postnummer: '0855',
+    poststed: 'Oslo',
+    koordinater: { latitude: 59.9446, longitude: 10.7283 },
+  },
+  {
     id: 'k-dahl',
     navn: 'Dahl',
     telefon: '',
+    epost: 'dahl@example.com',
     adresse: 'Bogstadveien 20',
     postnummer: '0355',
     poststed: 'Oslo',

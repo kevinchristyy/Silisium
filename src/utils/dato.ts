@@ -55,6 +55,40 @@ export function formaterDato(iso: string): string {
   return `${UKEDAGER[dato.getDay()]} ${dato.getDate()}. ${MÅNEDER_KORT[dato.getMonth()]}`;
 }
 
+/** Datoen et antall dager før eller etter `iso`, som «ÅÅÅÅ-MM-DD». */
+export function leggTilDager(iso: string, antall: number): string {
+  const dato = fraIsoDato(iso);
+  dato.setDate(dato.getDate() + antall);
+  return tilIsoDato(dato);
+}
+
+/** true hvis datoen er en lørdag eller søndag. */
+export function erHelg(iso: string): boolean {
+  const ukedag = fraIsoDato(iso).getDay();
+  return ukedag === 0 || ukedag === 6;
+}
+
+/** Mandagen i samme uke som `iso`. Uka starter på mandag, som i Norge. */
+export function mandagIUka(iso: string): string {
+  const ukedag = fraIsoDato(iso).getDay();
+  return leggTilDager(iso, -((ukedag + 6) % 7));
+}
+
+/** Mandag til fredag i uka som starter på `mandag`. */
+export function hverdagerIUka(mandag: string): string[] {
+  return [0, 1, 2, 3, 4].map((dag) => leggTilDager(mandag, dag));
+}
+
+/** «Man», «Tir» … */
+export function formaterUkedagKort(iso: string): string {
+  return UKEDAGER_KORT[fraIsoDato(iso).getDay()];
+}
+
+/** Dagen i måneden, for eksempel 14. */
+export function dagIMåned(iso: string): number {
+  return fraIsoDato(iso).getDate();
+}
+
 /** «Tir 8. des» */
 export function formaterDatoKort(iso: string): string {
   const dato = fraIsoDato(iso);
@@ -100,6 +134,23 @@ export function fraLokaltTidspunkt(tekst: string): Date | undefined {
   // Avvis datoer som ikke finnes, for eksempel 31. februar.
   if (dato.getMonth() !== måned - 1 || dato.getDate() !== dag || time > 23 || minutt > 59) return undefined;
   return dato;
+}
+
+/** Kort tid i lister: «07:52» i dag, «I går» eller «Tir 8. des». */
+export function formaterTidKort(iso: string): string {
+  const tid = new Date(iso);
+  const dato = tilIsoDato(tid);
+  if (dato === idag()) return formaterKlokkeslett(tid);
+  if (dato === dagerFraIdag(-1)) return 'I går';
+  return formaterDatoKort(dato);
+}
+
+/** Tid i en e-posttråd: «I dag kl. 07:52», «I går kl. 20:05» eller «Tir 8. des kl. 15:20». */
+export function formaterTidLang(iso: string): string {
+  const tid = new Date(iso);
+  const dato = tilIsoDato(tid);
+  const dag = dato === idag() ? 'I dag' : dato === dagerFraIdag(-1) ? 'I går' : formaterDatoKort(dato);
+  return `${dag} kl. ${formaterKlokkeslett(tid)}`;
 }
 
 /** «Man 14. des, kl. 08:00», som oppstart i tilbudet i prototypen */
